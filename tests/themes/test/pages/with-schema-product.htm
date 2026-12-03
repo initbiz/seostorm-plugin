@@ -1,0 +1,15 @@
+title = "Product page"
+url = "/schema-product"
+layout = "default"
+
+[schema]
+==
+{% partial 'schema::product' product={
+    name: 'Garden carport',
+    description: 'A wooden carport',
+    image: '/storage/carport.jpg',
+    brand: 'Example Ltd',
+    price: 1859000 / 100,
+    currency: 'PLN',
+    availability: 'MadeToOrder'
+} %}

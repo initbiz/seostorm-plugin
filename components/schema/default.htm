@@ -1,50 +1,67 @@
 <script type="application/ld+json">
 {
-    "@context": "http://schema.org",
-{% if __SELF__.getSchemaType() %}
-    "@type": "{{ __SELF__.getSchemaType() }}",
-{% endif %}
-{% set schemaEntity = __SELF__.getSchemaMainEntity() %}
-{% if schemaEntity %}
-    "mainEntityOfPage":
-    {
-    {% if schemaEntity.type %}
-    "@type": "{{ schemaEntity.type }}"
-    {% endif %}
-    {% if schemaEntity.id %}
-    ,"@id": "{{ include(templateFromString(schemaEntity.id)) }}"
-    {% endif %}
-    },
-{% endif %}
-{% if __SELF__.getSchemaImage() %}
-    "image": "{{ include(templateFromString(__SELF__.getSchemaImage())) }}",
-{% endif %}
-
-{% set publisher = __SELF__.getPublisher() %}
-{% if publisher %}
-    "publisher":
-    {
-{% if publisher.type %}
-    "@type": "{{ publisher.type }}"
-{% endif %}
-{% if publisher.name %}
-,   "name": "{{ publisher.name }}"
-{% endif %}
-{% if publisher.url %}
-,   "url": "{{ publisher.url }}"
-{% endif %}
-{% if publisher.logo_url %}
-,   "logo": "{{ publisher.logo_url }}"
-{% endif %}
-{% if publisher.same_as %}
-,   "sameAs": [
-    {% for url in publisher.same_as %}
-    "{{ url.same_as_url }}"
-    {{ (loop.last) ? '' : ',' }}
-    {% endfor %}
-    ]
-{% endif %}
-}
-{% endif %}
+    "@context": "https://schema.org"
+{%- if __SELF__.getSchemaType() %},
+    "@type": {{ __SELF__.encodeForJson(__SELF__.getSchemaType())|raw }}
+{%- endif ~%}
+{%- if __SELF__.getSchemaMainEntity() %},
+    "mainEntityOfPage": {
+        "@type": {{ __SELF__.encodeForJson(__SELF__.getSchemaMainEntity().type ?? 'WebPage')|raw }}
+    {%- set id = include(templateFromString(__SELF__.getSchemaMainEntity().id ?? ''))|trim %}
+    {%- if id %},
+        "@id": {{ __SELF__.encodeForJson(id)|raw }}
+    {%- endif ~%}
+    }
+{%- endif ~%}
+{%- set headline = include(templateFromString(__SELF__.getSeoAttribute('schemaHeadline')))|trim %}
+{%- if headline %},
+    "headline": {{ __SELF__.encodeForJson(headline)|raw }}
+{%- endif ~%}
+{%- set description = include(templateFromString(__SELF__.getSeoAttribute('schemaDescription')))|trim %}
+{%- if description %},
+    "description": {{ __SELF__.encodeForJson(description)|raw }}
+{%- endif ~%}
+{%- set datePublished = include(templateFromString(__SELF__.getSeoAttribute('schemaDatePublished')))|trim %}
+{%- if datePublished %},
+    "datePublished": {{ __SELF__.encodeForJson(datePublished)|raw }}
+{%- endif ~%}
+{%- set dateModified = include(templateFromString(__SELF__.getSeoAttribute('schemaDateModified')))|trim %}
+{%- if dateModified %},
+    "dateModified": {{ __SELF__.encodeForJson(dateModified)|raw }}
+{%- endif ~%}
+{%- set image = include(templateFromString(__SELF__.getSchemaImage()))|trim %}
+{%- if image %},
+    "image": {{ __SELF__.encodeForJson(image)|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('name') %},
+    "publisher": {
+        "@type": {{ __SELF__.getPublisher('type')|raw }},
+        "name": {{ __SELF__.getPublisher('name')|raw }}
+    {%- if __SELF__.getPublisher('url') %},
+        "url": {{ __SELF__.getPublisher('url')|raw }}
+    {%- endif ~%}
+    {%- if __SELF__.getPublisher('logo_url') %},
+        "logo": {{ __SELF__.getPublisher('logo_url')|raw }}
+    {%- endif ~%}
+    {%- if __SELF__.getPublisher('same_as_urls') %},
+        "sameAs": {{ __SELF__.getPublisher('same_as_urls')|raw }}
+    {%- endif ~%}
+    }
+{%- endif ~%}
+{%- set author = include(templateFromString(__SELF__.getSeoAttribute('schemaAuthor')))|trim %}
+{%- if author %},
+    "author": {
+        "@type": "Person",
+        "name": {{ __SELF__.encodeForJson(author)|raw }}
+    }
+{%- elseif __SELF__.getPublisher('name') and __SELF__.getSchemaType() in ['Article', 'BlogPosting', 'NewsArticle'] %},
+    "author": {
+        "@type": {{ __SELF__.getPublisher('type')|raw }},
+        "name": {{ __SELF__.getPublisher('name')|raw }}
+    {%- if __SELF__.getPublisher('url') %},
+        "url": {{ __SELF__.getPublisher('url')|raw }}
+    {%- endif ~%}
+    }
+{%- endif ~%}
 }
 </script>

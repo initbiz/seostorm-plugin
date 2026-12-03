@@ -1,0 +1,44 @@
+{#
+    The organization of the publisher settings (Settings → SEO Storm → Schema): its type, names, contacts and address.
+    Embed the schema component (e.g. once in a layout) and render it where the JSON-LD should be:
+
+    [schema]
+    ==
+    {% partial 'schema::organization' %}
+#}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": {{ __SELF__.getPublisher('type')|raw }}
+{%- if __SELF__.getPublisher('name') %},
+    "name": {{ __SELF__.getPublisher('name')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('legal_name') %},
+    "legalName": {{ __SELF__.getPublisher('legal_name')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('url') %},
+    "url": {{ __SELF__.getPublisher('url')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('logo_url') %},
+    "logo": {{ __SELF__.getPublisher('logo_url')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('telephone') %},
+    "telephone": {{ __SELF__.getPublisher('telephone')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('email') %},
+    "email": {{ __SELF__.getPublisher('email')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('address') %},
+    "address": {{ __SELF__.getPublisher('address')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('area_served') %},
+    "areaServed": {{ __SELF__.getPublisher('area_served')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('vat_id') %},
+    "vatID": {{ __SELF__.getPublisher('vat_id')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('same_as_urls') %},
+    "sameAs": {{ __SELF__.getPublisher('same_as_urls')|raw }}
+{%- endif ~%}
+}
+</script>
