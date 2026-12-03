@@ -198,8 +198,11 @@ slug = "{{ :slug }}"
 {# ... the post ... #}
 ```
 
-The text fields support Twig like the other meta tags, relative paths (a logo, an image) get the site's domain and the
-values are escaped for JSON. Empty values are left out.
+The text fields support Twig like the other meta tags, the publisher's relative URL and logo get the site's domain and
+the values are escaped for JSON. Empty values are left out.
+
+The two blocks are the component's partials `page` and `organization`: render one of them alone with
+`{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
 
 ## Custom models with SEO parameters
 
