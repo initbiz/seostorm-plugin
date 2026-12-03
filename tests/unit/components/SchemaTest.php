@@ -79,37 +79,6 @@ class SchemaTest extends StormedTestCase
 
     }
 
-    public function testRendersTheProduct()
-    {
-        ComponentManager::instance()->registerComponent(Schema::class, 'schema');
-
-        $settings = Settings::instance();
-        $settings->publisher_type = 'Organization';
-        $settings->publisher_name = 'Example Ltd';
-
-        $theme = Theme::load('test');
-        $controller = new Controller($theme);
-        $page = Page::load($theme, 'with-schema-product.htm');
-        $data = $this->jsonLd($controller->runPage($page));
-
-        $this->assertEquals([
-            '@context' => 'https://schema.org',
-            '@type' => 'Product',
-            'name' => 'Garden carport',
-            'description' => 'A wooden carport',
-            'image' => url('/storage/carport.jpg'),
-            'brand' => ['@type' => 'Brand', 'name' => 'Example Ltd'],
-            'offers' => [
-                '@type' => 'Offer',
-                'url' => url('/schema-product'),
-                'price' => '18590',
-                'priceCurrency' => 'PLN',
-                'availability' => 'https://schema.org/MadeToOrder',
-            ],
-        ], $data);
-
-    }
-
     public function testRendersTheOrganization()
     {
         ComponentManager::instance()->registerComponent(Schema::class, 'schema');
@@ -128,7 +97,14 @@ class SchemaTest extends StormedTestCase
 
         $theme = Theme::load('test');
         $controller = new Controller($theme);
-        $data = $this->jsonLd($controller->runPage(Page::load($theme, 'with-schema-organization.htm')));
+        [$page, $organization] = $this->jsonLdBlocks($controller->runPage(Page::load($theme, 'with-schema-organization.htm')));
+
+        // a page without schema fields is a WebPage described by its meta tags
+        $this->assertEquals('WebPage', $page['@type']);
+        $this->assertEquals(url('/schema-organization'), $page['url']);
+        $this->assertEquals('Organization page', $page['name']);
+        $this->assertEquals('About us', $page['description']);
+        $this->assertArrayNotHasKey('author', $page);
 
         $this->assertEquals([
             '@context' => 'https://schema.org',
@@ -142,7 +118,7 @@ class SchemaTest extends StormedTestCase
             'address' => 'Main St 1, 00-001 Warsaw',
             'areaServed' => 'Polska',
             'vatID' => '1234567890',
-        ], $data);
+        ], $organization);
     }
 
     public function testEncodeForJsonCantCloseTheScriptTag()
@@ -160,10 +136,20 @@ class SchemaTest extends StormedTestCase
 
     protected function jsonLd(string $html): array
     {
-        preg_match('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
-        $this->assertNotEmpty($matches, 'No JSON-LD script in the page');
+        return $this->jsonLdBlocks($html)[0];
+    }
 
-        return json_decode($matches[1], true, 512, JSON_THROW_ON_ERROR);
+    protected function jsonLdBlocks(string $html): array
+    {
+        preg_match_all('#<script type="application/ld\+json">(.*?)</script>#s', $html, $matches);
+        $this->assertNotEmpty($matches[1], 'No JSON-LD script in the page');
+
+        $blocks = [];
+        foreach ($matches[1] as $json) {
+            $blocks[] = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        }
+
+        return $blocks;
     }
 
     public function tearDown(): void

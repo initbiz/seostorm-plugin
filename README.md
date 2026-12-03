@@ -152,37 +152,35 @@ Currently supported tags are:
 
 ## Schema markup (JSON-LD)
 
-The `Schema` component renders [schema.org](https://schema.org) data as JSON-LD: the page described for search
-engines (rich results) and the organization behind the site (the knowledge panel). Its `type` property picks what it
-describes:
+The `Schema` component renders [schema.org](https://schema.org) data as two JSON-LD blocks: the page described for
+search engines (rich results) and the organization behind the site (the knowledge panel).
 
--   `page` (the default) describes the page from the fields in its `Schema` tab: the type (`Article`, `BlogPosting`,
-    `WebPage` …), `schema_headline`, `schema_description`, `schema_date_published`, `schema_date_modified`,
-    `schema_author`, the image and the main entity. The publisher from the settings is nested in it, and it is the author
-    of an article without one of its own,
--   `organization` describes the publisher from `Settings` -> `SEO Storm` -> `Schema`: its type (e.g. `LocalBusiness`),
+-   The page is described by the fields in its `Schema` tab: the type (`Article`, `BlogPosting`, `WebPage` …),
+    `schema_headline`, `schema_description`, `schema_date_published`, `schema_date_modified`, `schema_author`, the
+    image and the main entity. Without a type it's a `WebPage`, its URL is the canonical, its name the meta title and
+    its description the meta description (unless `schema_description` is set), so every page gets a valid block. The
+    publisher from the settings is nested in it, and it is the author of an article without one of its own.
+-   The organization is the publisher from `Settings` -> `SEO Storm` -> `Schema`: its type (e.g. `LocalBusiness`),
     name, legal name, URL, logo, phone, e-mail, address, area served, VAT ID and "same as" profiles. It doesn't read
     anything from the page, so it's the same everywhere.
 
-A page may have several JSON-LD blocks, so a layout usually renders the organization once and a page adds its own
-description:
+Embed the component in the layout and render it once, e.g. at the end of the body:
 
 ```twig
 [seo]
 
 [schema]
-
-[schema organization]
-type = "organization"
 ==
 <head>
     {% component 'seo' %}
 </head>
 <body>
     {% page %}
-    {% component 'organization' %}
+    {% component 'schema' %}
 </body>
 ```
+
+A page describes itself with its schema fields, e.g. a blog post:
 
 ```twig
 title = "Blog post"
@@ -198,7 +196,6 @@ schema_date_modified = "{{ post.updated_at|date('c') }}"
 slug = "{{ :slug }}"
 ==
 {# ... the post ... #}
-{% component 'schema' %}
 ```
 
 The text fields support Twig like the other meta tags, relative paths (a logo, an image) get the site's domain and the

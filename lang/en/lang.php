@@ -245,10 +245,6 @@ return [
         'schema' => [
             'name' => 'Schema markup',
             'description' => 'Renders schema markup',
-            'type' => 'Type',
-            'type_description' => 'What the JSON-LD describes: the page (its schema fields) or the organization (the publisher settings)',
-            'type_page' => 'Page',
-            'type_organization' => 'Organization',
         ],
     ],
     'editor' => [

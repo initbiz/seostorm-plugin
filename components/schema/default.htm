@@ -1,14 +1,2 @@
-{#
-    The type property picks what the JSON-LD describes: the page (its schema fields, the default) or the organization
-    of the publisher settings (Settings → SEO Storm → Schema), e.g. once in a layout:
-
-    [schema organization]
-    type = "organization"
-    ==
-    {% component 'organization' %}
-#}
-{% if __SELF__.type == 'organization' %}
-    {% partial '@organization' %}
-{% else %}
-    {% partial '@page' %}
-{% endif %}
+{% partial '@page' %}
+{% partial '@organization' %}

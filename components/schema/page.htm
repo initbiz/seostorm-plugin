@@ -1,8 +1,12 @@
 <script type="application/ld+json">
 {
-    "@context": "https://schema.org"
-{%- if __SELF__.getSchemaType() %},
-    "@type": {{ __SELF__.encodeForJson(__SELF__.getSchemaType())|raw }}
+    "@context": "https://schema.org",
+    "@type": {{ __SELF__.encodeForJson(__SELF__.getSchemaType() ?: 'WebPage')|raw }}
+{%- set canonical = include(templateFromString(__SELF__.getSeoAttribute('canonical_url'))) %},
+    "url": {{ __SELF__.encodeForJson(__SELF__.getCanonicalUrl(canonical))|raw }}
+{%- set name = include(templateFromString(__SELF__.getTitleRaw()))|trim %}
+{%- if name %},
+    "name": {{ __SELF__.encodeForJson(name)|raw }}
 {%- endif ~%}
 {%- if __SELF__.getSchemaMainEntity() %},
     "mainEntityOfPage": {
@@ -17,7 +21,7 @@
 {%- if headline %},
     "headline": {{ __SELF__.encodeForJson(headline)|raw }}
 {%- endif ~%}
-{%- set description = include(templateFromString(__SELF__.getSeoAttribute('schemaDescription')))|trim %}
+{%- set description = include(templateFromString(__SELF__.getSeoAttribute('schemaDescription') ?: __SELF__.getDescription()))|trim %}
 {%- if description %},
     "description": {{ __SELF__.encodeForJson(description)|raw }}
 {%- endif ~%}

@@ -8,42 +8,12 @@ use Media\Classes\MediaLibrary;
 
 class Schema extends Seo
 {
-    /**
-     * What the JSON-LD describes: page or organization
-     *
-     * @var string
-     */
-    public string $type = 'page';
-
     public function componentDetails()
     {
         return [
             'name'        => 'initbiz.seostorm::lang.components.schema.name',
             'description' => 'initbiz.seostorm::lang.components.schema.description'
         ];
-    }
-
-    public function defineProperties()
-    {
-        return [
-            'type' => [
-                'title' => 'initbiz.seostorm::lang.components.schema.type',
-                'description' => 'initbiz.seostorm::lang.components.schema.type_description',
-                'type' => 'dropdown',
-                'default' => 'page',
-                'options' => [
-                    'page' => 'initbiz.seostorm::lang.components.schema.type_page',
-                    'organization' => 'initbiz.seostorm::lang.components.schema.type_organization',
-                ],
-            ],
-        ];
-    }
-
-    public function onRun()
-    {
-        parent::onRun();
-
-        $this->type = $this->property('type', 'page');
     }
 
     /**
