@@ -15,6 +15,7 @@ It lets you:
 -   Set automatically generated titles and other meta tags on the page,
 -   Extend your models with SEO attributes,
 -   Manage Open Graph parameters,
+-   Render schema.org JSON-LD for the page and your organization,
 -   Configure automatic sitemap.xml generation with multilingual support,
 -   Set SEO attributes in `RainLab.Pages` and `RainLab.Blog` out of the box,
 -   Manage custom meta tags from the backend,
@@ -148,6 +149,60 @@ Currently supported tags are:
 -   `twitter:image` got from `og:image`.
 
 **Note:** Please read the guidelines from Facebook and Twitter linked above for recommended values on these tags. Take a look at the `Dynamic meta tags` section to see which of those support the Twig syntax.
+
+## Schema markup (JSON-LD)
+
+The `Schema` component renders [schema.org](https://schema.org) data as two JSON-LD blocks: the page described for
+search engines (rich results) and the organization behind the site (the knowledge panel).
+
+-   The page is described by the fields in its `Schema` tab: the type (`Article`, `BlogPosting`, `WebPage` …),
+    `schema_headline`, `schema_description`, `schema_date_published`, `schema_date_modified`, `schema_author`, the
+    image and the main entity. Without a type it's a `WebPage`, its URL is the canonical, its name the meta title and
+    its description the meta description (unless `schema_description` is set), so every page gets a valid block. The
+    publisher from the settings is nested in it, and it is the author of an article without one of its own.
+-   The organization is the publisher from `Settings` -> `SEO Storm` -> `Schema`: its type (e.g. `LocalBusiness`),
+    name, legal name, URL, logo, phone, e-mail, address, area served, VAT ID and "same as" profiles. It doesn't read
+    anything from the page, so it's the same everywhere.
+
+Embed the component in the layout and render it once, e.g. at the end of the body:
+
+```twig
+[seo]
+
+[schema]
+==
+<head>
+    {% component 'seo' %}
+</head>
+<body>
+    {% page %}
+    {% component 'schema' %}
+</body>
+```
+
+A page describes itself with its schema fields, e.g. a blog post:
+
+```twig
+title = "Blog post"
+url = "/blog/:slug"
+layout = "default"
+schema_type = "BlogPosting"
+schema_headline = "{{ post.title }}"
+schema_description = "{{ post.excerpt }}"
+schema_date_published = "{{ post.published_at|date('c') }}"
+schema_date_modified = "{{ post.updated_at|date('c') }}"
+
+[blogPost]
+slug = "{{ :slug }}"
+==
+{# ... the post ... #}
+```
+
+The text fields support Twig like the other meta tags, the publisher's relative URL and logo get the site's domain and
+the values are escaped for JSON. Empty values are left out.
+
+The two blocks are the component's partials `page` and `organization`: render one of them alone with
+`{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
 
 ## Custom models with SEO parameters
 

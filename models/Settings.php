@@ -69,6 +69,12 @@ class Settings extends SettingModel
         'publisher_name',
         'publisher_logo_url',
         'publisher_url',
+        'publisher_legal_name',
+        'publisher_telephone',
+        'publisher_email',
+        'publisher_address',
+        'publisher_area_served',
+        'publisher_vat_id',
     ];
 
     protected $propagatableSync = true;
@@ -212,6 +218,16 @@ class Settings extends SettingModel
         if (Site::listSites()->count() > 1) {
             $fields->sitemap_enabled_for_sites->hidden = false;
         }
+    }
+
+    /**
+     * The publisher's "same as" URLs (the repeater keeps them in rows)
+     *
+     * @return array
+     */
+    public function getPublisherSameAsUrls(): array
+    {
+        return array_column($this->publisher_same_as ?: [], 'same_as_url');
     }
 
     /**
