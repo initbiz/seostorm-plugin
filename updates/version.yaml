@@ -126,3 +126,5 @@
     - "Make tests independent of the order they run in"
 5.6.0:
     - "Page and organization schema"
+5.7.0:
+    - "Opening hours, structured address, description, price range and id of the organization"

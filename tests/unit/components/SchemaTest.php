@@ -69,7 +69,12 @@ class SchemaTest extends StormedTestCase
         $this->assertEquals('Example Ltd', $data['publisher']['name']);
         $this->assertEquals(url('/storage/logo.png'), $data['publisher']['logo']);
         // without an author of its own the publisher is the author
-        $this->assertEquals(['@type' => 'Organization', 'name' => 'Example Ltd', 'url' => 'https://example.com'], $data['author']);
+        $this->assertEquals([
+            '@type' => 'Organization',
+            '@id' => 'https://example.com/#organization',
+            'name' => 'Example Ltd',
+            'url' => 'https://example.com',
+        ], $data['author']);
         $this->assertArrayNotHasKey('dateModified', $data);
 
         $page->settings['schema_author'] = 'Jan Kowalski';
@@ -94,6 +99,13 @@ class SchemaTest extends StormedTestCase
         $settings->publisher_address = 'Main St 1, 00-001 Warsaw';
         $settings->publisher_area_served = 'Polska';
         $settings->publisher_vat_id = '1234567890';
+        $settings->publisher_price_range = '100–200 zł';
+        $settings->publisher_description = 'We build carports';
+        $settings->publisher_opening_hours = [
+            ['days' => ['Monday', 'Friday'], 'opens' => '08:00', 'closes' => '16:00'],
+            // incomplete rows are left out
+            ['days' => ['Saturday'], 'opens' => '', 'closes' => ''],
+        ];
 
         $theme = Theme::load('test');
         $controller = new Controller($theme);
@@ -109,16 +121,57 @@ class SchemaTest extends StormedTestCase
         $this->assertEquals([
             '@context' => 'https://schema.org',
             '@type' => 'HomeAndConstructionBusiness',
+            '@id' => rtrim(url('/'), '/') . '/#organization',
             'name' => 'Example',
+            'description' => 'We build carports',
             'legalName' => 'Example Ltd',
             'url' => url('/'),
             'logo' => url('/storage/logo.png'),
             'telephone' => '123 456 789',
             'email' => 'hello@example.com',
             'address' => 'Main St 1, 00-001 Warsaw',
+            'priceRange' => '100–200 zł',
             'areaServed' => 'Polska',
             'vatID' => '1234567890',
+            'openingHoursSpecification' => [
+                [
+                    '@type' => 'OpeningHoursSpecification',
+                    'dayOfWeek' => ['Monday', 'Friday'],
+                    'opens' => '08:00',
+                    'closes' => '16:00',
+                ],
+            ],
         ], $organization);
+    }
+
+    public function testRendersTheStructuredAddress()
+    {
+        ComponentManager::instance()->registerComponent(Schema::class, 'schema');
+
+        $settings = Settings::instance();
+        $settings->publisher_name = 'Example';
+        $settings->publisher_address = 'Main St 1, 00-001 Warsaw';
+        $settings->publisher_street_address = 'Main St 1';
+        $settings->publisher_postal_code = '00-001';
+        $settings->publisher_address_locality = 'Warsaw';
+        $settings->publisher_address_country = 'PL';
+
+        $theme = Theme::load('test');
+        $controller = new Controller($theme);
+        $result = $controller->runPage(Page::load($theme, 'with-schema-organization.htm'));
+        [$page, $organization] = $this->jsonLdBlocks($result);
+
+        // the separate fields win over the one-line address
+        $this->assertEquals([
+            '@type' => 'PostalAddress',
+            'streetAddress' => 'Main St 1',
+            'postalCode' => '00-001',
+            'addressLocality' => 'Warsaw',
+            'addressCountry' => 'PL',
+        ], $organization['address']);
+
+        // the page's publisher is the same entity as the organization
+        $this->assertEquals($organization['@id'], $page['publisher']['@id']);
     }
 
     public function testEncodeForJsonCantCloseTheScriptTag()

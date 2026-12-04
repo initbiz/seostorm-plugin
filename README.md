@@ -161,8 +161,10 @@ search engines (rich results) and the organization behind the site (the knowledg
     its description the meta description (unless `schema_description` is set), so every page gets a valid block. The
     publisher from the settings is nested in it, and it is the author of an article without one of its own.
 -   The organization is the publisher from `Settings` -> `SEO Storm` -> `Schema`: its type (e.g. `LocalBusiness`),
-    name, legal name, URL, logo, phone, e-mail, address, area served, VAT ID and "same as" profiles. It doesn't read
-    anything from the page, so it's the same everywhere.
+    name, description, legal name, URL, logo, phone, e-mail, address (separate fields give a `PostalAddress`), price
+    range, area served, VAT ID, opening hours and "same as" profiles. It doesn't read anything from the page, so it's
+    the same everywhere. It has an `@id` (`<url>/#organization`) that the page's publisher shares, so both are one
+    entity.
 
 Embed the component in the layout and render it once, e.g. at the end of the body:
 

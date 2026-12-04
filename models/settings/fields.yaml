@@ -656,8 +656,55 @@ tabs:
 
         publisher_address:
             label: initbiz.seostorm::lang.form.settings.publisher_address
+            comment: initbiz.seostorm::lang.form.settings.publisher_address_comment
             type: text
             span: left
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_street_address:
+            label: initbiz.seostorm::lang.form.settings.publisher_street_address
+            type: text
+            span: right
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_postal_code:
+            label: initbiz.seostorm::lang.form.settings.publisher_postal_code
+            type: text
+            span: left
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_address_locality:
+            label: initbiz.seostorm::lang.form.settings.publisher_address_locality
+            type: text
+            span: right
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_address_country:
+            label: initbiz.seostorm::lang.form.settings.publisher_address_country
+            comment: initbiz.seostorm::lang.form.settings.publisher_address_country_comment
+            type: text
+            span: left
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_price_range:
+            label: initbiz.seostorm::lang.form.settings.publisher_price_range
+            comment: initbiz.seostorm::lang.form.settings.publisher_price_range_comment
+            type: text
+            span: right
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_description:
+            label: initbiz.seostorm::lang.form.settings.publisher_description
+            comment: initbiz.seostorm::lang.form.settings.publisher_description_comment
+            type: textarea
+            span: full
+            size: small
             tab: initbiz.seostorm::lang.form.settings.tab_schema
             permissions: initbiz.seostorm.access_settings.access_schema
 
@@ -675,6 +722,39 @@ tabs:
             span: left
             tab: initbiz.seostorm::lang.form.settings.tab_schema
             permissions: initbiz.seostorm.access_settings.access_schema
+
+        publisher_opening_hours:
+            label: initbiz.seostorm::lang.form.settings.publisher_opening_hours
+            comment: initbiz.seostorm::lang.form.settings.publisher_opening_hours_comment
+            type: repeater
+            span: full
+            prompt: initbiz.seostorm::lang.form.settings.publisher_opening_hours_add
+            tab: initbiz.seostorm::lang.form.settings.tab_schema
+            permissions: initbiz.seostorm.access_settings.access_schema
+            form:
+                fields:
+                    days:
+                        label: initbiz.seostorm::lang.form.settings.publisher_opening_hours_days
+                        type: checkboxlist
+                        inlineOptions: true
+                        options:
+                            Monday: initbiz.seostorm::lang.form.settings.day_monday
+                            Tuesday: initbiz.seostorm::lang.form.settings.day_tuesday
+                            Wednesday: initbiz.seostorm::lang.form.settings.day_wednesday
+                            Thursday: initbiz.seostorm::lang.form.settings.day_thursday
+                            Friday: initbiz.seostorm::lang.form.settings.day_friday
+                            Saturday: initbiz.seostorm::lang.form.settings.day_saturday
+                            Sunday: initbiz.seostorm::lang.form.settings.day_sunday
+                    opens:
+                        label: initbiz.seostorm::lang.form.settings.publisher_opening_hours_opens
+                        type: text
+                        placeholder: '08:00'
+                        span: left
+                    closes:
+                        label: initbiz.seostorm::lang.form.settings.publisher_opening_hours_closes
+                        type: text
+                        placeholder: '16:00'
+                        span: right
 
         #----------------------------------------------------------------------
         # Migrate

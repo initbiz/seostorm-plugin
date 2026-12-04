@@ -1,9 +1,13 @@
 <script type="application/ld+json">
 {
     "@context": "https://schema.org",
-    "@type": {{ __SELF__.getPublisher('type')|raw }}
+    "@type": {{ __SELF__.getPublisher('type')|raw }},
+    "@id": {{ __SELF__.getPublisher('id')|raw }}
 {%- if __SELF__.getPublisher('name') %},
     "name": {{ __SELF__.getPublisher('name')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('description') %},
+    "description": {{ __SELF__.getPublisher('description')|raw }}
 {%- endif ~%}
 {%- if __SELF__.getPublisher('legal_name') %},
     "legalName": {{ __SELF__.getPublisher('legal_name')|raw }}
@@ -23,11 +27,17 @@
 {%- if __SELF__.getPublisher('address') %},
     "address": {{ __SELF__.getPublisher('address')|raw }}
 {%- endif ~%}
+{%- if __SELF__.getPublisher('price_range') %},
+    "priceRange": {{ __SELF__.getPublisher('price_range')|raw }}
+{%- endif ~%}
 {%- if __SELF__.getPublisher('area_served') %},
     "areaServed": {{ __SELF__.getPublisher('area_served')|raw }}
 {%- endif ~%}
 {%- if __SELF__.getPublisher('vat_id') %},
     "vatID": {{ __SELF__.getPublisher('vat_id')|raw }}
+{%- endif ~%}
+{%- if __SELF__.getPublisher('opening_hours') %},
+    "openingHoursSpecification": {{ __SELF__.getPublisher('opening_hours')|raw }}
 {%- endif ~%}
 {%- if __SELF__.getPublisher('same_as_urls') %},
     "sameAs": {{ __SELF__.getPublisher('same_as_urls')|raw }}

@@ -98,19 +98,25 @@ class Schema extends Seo
     public function getPublisher(?string $key = null)
     {
         $settings = $this->getSettings();
+        $url = $settings->publisher_url ? url($settings->publisher_url) : null;
         $publisher = [
             'type' => $settings->publisher_type ?: 'Organization',
             'name' => $settings->publisher_name,
-            'url' => $settings->publisher_url ? url($settings->publisher_url) : null,
+            // one id for the organization and the page's publisher, so they are one entity
+            'id' => rtrim($url ?: url('/'), '/') . '/#organization',
+            'url' => $url,
             'logo_url' => $settings->publisher_logo_url ? url($settings->publisher_logo_url) : null,
             'same_as' => $settings->publisher_same_as,
             'same_as_urls' => $settings->getPublisherSameAsUrls(),
             'legal_name' => $settings->publisher_legal_name,
             'telephone' => $settings->publisher_telephone,
             'email' => $settings->publisher_email,
-            'address' => $settings->publisher_address,
+            'address' => $settings->getPublisherAddress(),
             'area_served' => $settings->publisher_area_served,
             'vat_id' => $settings->publisher_vat_id,
+            'opening_hours' => $settings->getPublisherOpeningHours(),
+            'price_range' => $settings->publisher_price_range,
+            'description' => $settings->publisher_description ?: $settings->site_description,
         ];
 
         if (empty($key)) {
