@@ -75,6 +75,13 @@ class Settings extends SettingModel
         'publisher_address',
         'publisher_area_served',
         'publisher_vat_id',
+        'publisher_opening_hours',
+        'publisher_street_address',
+        'publisher_postal_code',
+        'publisher_address_locality',
+        'publisher_address_country',
+        'publisher_price_range',
+        'publisher_description',
     ];
 
     protected $propagatableSync = true;
@@ -228,6 +235,54 @@ class Settings extends SettingModel
     public function getPublisherSameAsUrls(): array
     {
         return array_column($this->publisher_same_as ?: [], 'same_as_url');
+    }
+
+    /**
+     * The publisher's address: a PostalAddress from the separate fields, or the one-line address without them
+     *
+     * @return array|string|null
+     */
+    public function getPublisherAddress()
+    {
+        $address = array_filter([
+            'streetAddress' => $this->publisher_street_address,
+            'postalCode' => $this->publisher_postal_code,
+            'addressLocality' => $this->publisher_address_locality,
+        ]);
+
+        if (empty($address)) {
+            return $this->publisher_address ?: null;
+        }
+
+        return array_filter([
+            '@type' => 'PostalAddress',
+            ...$address,
+            'addressCountry' => $this->publisher_address_country,
+        ]);
+    }
+
+    /**
+     * The publisher's opening hours as OpeningHoursSpecification (the repeater keeps a row per group of days)
+     *
+     * @return array
+     */
+    public function getPublisherOpeningHours(): array
+    {
+        $specifications = [];
+        foreach ($this->publisher_opening_hours ?: [] as $row) {
+            if (empty($row['days']) || empty($row['opens']) || empty($row['closes'])) {
+                continue;
+            }
+
+            $specifications[] = [
+                '@type' => 'OpeningHoursSpecification',
+                'dayOfWeek' => array_values((array) $row['days']),
+                'opens' => $row['opens'],
+                'closes' => $row['closes'],
+            ];
+        }
+
+        return $specifications;
     }
 
     /**
