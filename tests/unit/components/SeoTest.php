@@ -225,6 +225,32 @@ class SeoTest extends StormedTestCase
 
     // Open graph
 
+    public function testOgUrlOnlyWhenSet()
+    {
+        $settings = Settings::instance();
+        $settings->enable_og = true;
+        $settings->save();
+        Settings::clearInternalCache();
+
+        $theme = Theme::load('test');
+        $controller = new Controller($theme);
+        $page = Page::load($theme, 'with-fake-model.htm');
+        $page->settings['seoOptionsCanonicalUrl'] = '';
+        $result = $controller->runPage($page);
+
+        $this->assertStringNotContainsString('og:url', $result);
+
+        $page->settings['seoOptionsCanonicalUrl'] = '/model/canonical';
+        $result = $controller->runPage($page);
+
+        $this->assertStringContainsString('<meta property="og:url" content="' . env('APP_URL') . '/model/canonical" />', $result);
+
+        $page->settings['seoOptionsOgUrl'] = '/model/shared';
+        $result = $controller->runPage($page);
+
+        $this->assertStringContainsString('<meta property="og:url" content="' . env('APP_URL') . '/model/shared" />', $result);
+    }
+
     public function testGetOgTitle()
     {
         $theme = Theme::load('test');
