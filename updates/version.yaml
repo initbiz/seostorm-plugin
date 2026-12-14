@@ -128,3 +128,5 @@
     - "Page and organization schema"
 5.7.0:
     - "Opening hours, structured address, description, price range and id of the organization"
+5.7.1:
+    - "Allow composer/installers 2"
