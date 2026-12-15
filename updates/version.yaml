@@ -130,3 +130,5 @@
     - "Opening hours, structured address, description, price range and id of the organization"
 5.7.1:
     - "Allow composer/installers 2"
+5.7.2:
+    - "Commands don't fail without an active theme"

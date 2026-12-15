@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Initbiz\SeoStorm\Tests\Unit\Classes;
 
+use Event;
 use Queue;
 use Cms\Classes\Page;
 use Cms\Classes\Theme;
@@ -23,6 +24,29 @@ class SitemapHandlerTest extends StormedTestCase
         parent::setUp();
 
         PagesGenerator::resetCache();
+    }
+
+    public function tearDown(): void
+    {
+        Event::forget('cms.theme.getActiveTheme');
+        Theme::resetCache();
+
+        parent::tearDown();
+    }
+
+    public function testNoActiveThemeRegistersNothing()
+    {
+        Event::forget('cms.theme.getActiveTheme');
+        Event::listen('cms.theme.getActiveTheme', function () {
+            return 'not-on-disk';
+        });
+        Theme::resetCache();
+
+        $this->assertNull(Theme::getActiveTheme());
+
+        (new SitemapHandler())->seoStormedModels(app('events'));
+
+        $this->addToAssertionCount(1);
     }
 
     public function testSavingModelUpdatesSitemap()
