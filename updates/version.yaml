@@ -132,3 +132,5 @@
     - "Allow composer/installers 2"
 5.7.2:
     - "Commands don't fail without an active theme"
+5.7.3:
+    - "Fix static pages in the sitemap with RainLab.Pages 3"
