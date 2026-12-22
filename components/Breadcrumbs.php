@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Initbiz\SeoStorm\Components;
 
 use App;
+use Cms;
 use Cms\Classes\Theme;
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page as CmsPage;
@@ -156,11 +157,12 @@ class Breadcrumbs extends ComponentBase
      */
     public function getUrl(string $baseFileName, array $params = []): ?string
     {
+        $theme = $this->controller->getTheme();
         if (
             class_exists(StaticPage::class)
-            && StaticPage::find($baseFileName)
+            && $staticPage = StaticPage::load($theme, $baseFileName)
         ) {
-            return StaticPage::url($baseFileName);
+            return Cms::url($staticPage->viewBag['url'] ?? '');
         }
 
         return $this->pageUrl($baseFileName, $params);
@@ -171,13 +173,14 @@ class Breadcrumbs extends ComponentBase
      */
     public function getTitle(string $baseFileName): string
     {
+        $theme = $this->controller->getTheme();
         if (
             class_exists(StaticPage::class)
-            && $staticPage = StaticPage::find($baseFileName)
+            && $staticPage = StaticPage::load($theme, $baseFileName)
         ) {
             return $staticPage->viewBag['title'] ?? '';
         }
 
-        return CmsPage::find($baseFileName)?->title ?? '';
+        return CmsPage::load($theme, $baseFileName)?->title ?? '';
     }
 }
