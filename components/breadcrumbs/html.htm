@@ -1,0 +1,14 @@
+<nav aria-label="{{ 'initbiz.seostorm::lang.components.breadcrumbs.label'|trans }}">
+    <ol class="flex flex-wrap items-center gap-2 text-sm">
+        {% for crumb in __SELF__.breadcrumbs %}
+        <li class="flex items-center gap-2">
+            {% if not loop.first %}<span aria-hidden="true">/</span>{% endif %}
+            {% if crumb.url and not loop.last %}
+            <a href="{{ crumb.url }}" class="underline">{{ crumb.title }}</a>
+            {% else %}
+            <span aria-current="page">{{ crumb.title }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+</nav>

@@ -269,6 +269,16 @@ return [
             'name' => 'Schema markup',
             'description' => 'Renders schema markup',
         ],
+        'breadcrumbs' => [
+            'name' => 'Breadcrumbs',
+            'description' => "The page's place in the site, from the home page down",
+            'label' => 'Breadcrumbs',
+            'crumbs' => 'Crumbs',
+            'crumbs_description' => 'The path to this page, from the home page down. The page\'s title and its URL parameters (slug:value|id:value) by default',
+            'page' => 'Page',
+            'title' => 'Title',
+            'params' => 'URL parameters',
+        ],
     ],
     'editor' => [
         'translate' => 'Translate SEO'

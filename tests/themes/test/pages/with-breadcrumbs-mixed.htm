@@ -1,0 +1,17 @@
+title = "Breadcrumbs mixed page"
+url = "/breadcrumbs-mixed/:slug"
+layout = "default"
+
+[breadcrumbs]
+crumbs[0][page] = "empty"
+==
+<?php
+function onStart()
+{
+    $this->page->components['breadcrumbs']
+        ->addCrumb('with-breadcrumbs-mixed', 'Current post', ['slug' => 'current-post'])
+        ->addCrumb('test-static');
+}
+?>
+==
+{% component 'breadcrumbs' %}
