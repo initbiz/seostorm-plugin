@@ -5,7 +5,7 @@ layout = "default"
 [breadcrumbs]
 crumbs[0][page] = "with-breadcrumbs"
 crumbs[0][title] = "{{ category.name }}"
-crumbs[0][params][slug] = "{{ category.slug }}"
+crumbs[0][params] = "slug:{{ category.slug|lower }}"
 crumbs[1][page] = "empty"
 crumbs[1][title] = "{{ missing.name }}"
 crumbs[2][page] = "with-breadcrumbs-params"
@@ -14,7 +14,7 @@ crumbs[2][title] = "{{ postName }}"
 <?php
 function onStart()
 {
-    $this['category'] = ['name' => 'Tips', 'slug' => 'tips'];
+    $this['category'] = ['name' => 'Tips', 'slug' => 'TIPS'];
     $this['postName'] = 'Current post';
 }
 ?>

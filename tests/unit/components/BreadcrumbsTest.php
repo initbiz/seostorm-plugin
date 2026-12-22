@@ -90,8 +90,8 @@ class BreadcrumbsTest extends StormedTestCase
     {
         $options = (new Breadcrumbs())->getPageOptions();
 
-        $this->assertEquals('Test page title (empty)', $options['empty']);
-        $this->assertEquals('Test static (test-static)', $options['test-static']);
+        $this->assertEquals('Test page title - / (empty)', $options['empty']);
+        $this->assertEquals('Test static - /test-static (test-static)', $options['test-static']);
     }
 
     protected function renderCrumbs(string $page, array $params = []): array

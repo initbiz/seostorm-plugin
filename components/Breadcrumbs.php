@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Initbiz\SeoStorm\Components;
 
+use App;
 use Cms\Classes\Theme;
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page as CmsPage;
@@ -33,46 +34,40 @@ class Breadcrumbs extends ComponentBase
 
     public function defineProperties()
     {
-        $lang = 'initbiz.seostorm::lang.components.breadcrumbs.';
+        $pageColumn = [
+            'column' => 'page',
+            'title' => 'initbiz.seostorm::lang.components.breadcrumbs.page',
+            'type' => 'dropdown',
+        ];
+
+        // The inspector's table can't load dropdown options from the server
+        // and this runs with every component on the site
+        if (App::runningInBackend()) {
+            $pageColumn['options'] = $this->getPageOptions();
+        }
 
         return [
             'crumbs' => [
-                'title' => $lang . 'crumbs',
-                'description' => $lang . 'crumbs_description',
-                'type' => 'objectList',
-                'titleProperty' => 'page',
-                'itemProperties' => [
+                'title' => 'initbiz.seostorm::lang.components.breadcrumbs.crumbs',
+                'description' => 'initbiz.seostorm::lang.components.breadcrumbs.crumbs_description',
+                'type' => 'table',
+                'columns' => [
+                    $pageColumn,
                     [
-                        'property' => 'page',
-                        'title' => $lang . 'page',
-                        'type' => 'dropdown',
-                        // the item's popup is an inspector of its own, which
-                        // doesn't know whose getPageOptions() to call
-                        'serverClassName' => static::class,
-                    ],
-                    [
-                        'property' => 'title',
-                        'title' => $lang . 'title',
-                        'placeholder' => $lang . 'title_placeholder',
+                        'column' => 'title',
+                        'title' => 'initbiz.seostorm::lang.components.breadcrumbs.title',
                         'type' => 'string',
                     ],
                     [
-                        'property' => 'params',
-                        'title' => $lang . 'params',
-                        'description' => $lang . 'params_description',
-                        'type' => 'dictionary',
+                        'column' => 'params',
+                        'title' => 'initbiz.seostorm::lang.components.breadcrumbs.params',
+                        'type' => 'string',
                     ],
                 ],
             ],
         ];
     }
 
-    /**
-     * Puts the Inspector's crumbs above the ones the page has added in its
-     * onStart(). Their titles and URL parameters are Twig with the page's
-     * variables and those of the components above this one; a crumb whose
-     * title is set but comes out empty is left out.
-     */
     public function onRun()
     {
         $twig = $this->controller->getTwig();
@@ -93,14 +88,23 @@ class Breadcrumbs extends ComponentBase
                 }
             }
 
-            $params = array_map($render, (array) ($crumb['params'] ?? []));
+            // The sitemap's syntax, slug:value|id:value, split once
+            // rendered, so Twig filters don't count
+            $params = [];
+            $paramsDef = $render($crumb['params'] ?? '');
+            foreach (explode('|', $paramsDef) as $paramDef) {
+                $parts = explode(':', $paramDef, 2);
+                if (count($parts) === 2) {
+                    $params[trim($parts[0])] = trim($parts[1]);
+                }
+            }
             $this->addCrumb($crumb['page'], $title, $params);
         }
     }
 
     /**
      * The Inspector's page dropdown: the theme's CMS pages and, with
-     * RainLab.Pages, its static pages, as "Title (file name)"
+     * RainLab.Pages, its static pages, as "Title - URL (file name)"
      *
      * @return array<string, string> base file name => label
      */
@@ -110,13 +114,15 @@ class Breadcrumbs extends ComponentBase
         $options = [];
         foreach (CmsPage::listInTheme($theme, true) as $page) {
             $name = $page->getBaseFileName();
-            $options[$name] = $page->title . ' (' . $name . ')';
+            $options[$name] = $page->title . ' - ' . $page->url . ' (' . $name . ')';
         }
 
         if (class_exists(StaticPage::class)) {
             foreach (StaticPage::listInTheme($theme, true) as $page) {
                 $name = $page->getBaseFileName();
-                $options[$name] = ($page->viewBag['title'] ?? '') . ' (' . $name . ')';
+                $title = $page->viewBag['title'] ?? '';
+                $url = $page->viewBag['url'] ?? '';
+                $options[$name] = $title . ' - ' . $url . ' (' . $name . ')';
             }
         }
 

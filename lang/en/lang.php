@@ -274,12 +274,10 @@ return [
             'description' => "The page's place in the site, from the home page down",
             'label' => 'Breadcrumbs',
             'crumbs' => 'Crumbs',
-            'crumbs_description' => 'The path to this page, from the home page down',
+            'crumbs_description' => 'The path to this page, from the home page down. The page\'s title and its URL parameters (slug:value|id:value) by default',
             'page' => 'Page',
             'title' => 'Title',
-            'title_placeholder' => "The page's title",
             'params' => 'URL parameters',
-            'params_description' => 'The current URL\'s parameters by default',
         ],
     ],
     'editor' => [

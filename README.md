@@ -242,7 +242,8 @@ works in safe mode too, whose Twig sandbox allows calling methods only on listed
 
 The `breadcrumbs` component holds the page's place in the site. Add the crumbs from the home page down in the
 Inspector (`Crumbs`): a page (a CMS page or, with RainLab.Pages, a static page), an optional title, which defaults to
-the page's own, and optional URL parameters, the current URL's by default. The title and the parameters may be Twig
+the page's own, and optional URL parameters as in the sitemap's model parameters (`slug:value|id:value`), the current URL's by default.
+The title and the parameters may be Twig
 with the page's variables and those of the components above `[breadcrumbs]`; a crumb whose title comes out empty is
 left out. E.g. a blog post with its category:
 
@@ -256,7 +257,7 @@ crumbs[1][page] = "blog/posts"
 crumbs[1][title] = "Blog"
 crumbs[2][page] = "blog/category"
 crumbs[2][title] = "{{ post.categories.first.name }}"
-crumbs[2][params][slug] = "{{ post.categories.first.slug }}"
+crumbs[2][params] = "slug:{{ post.categories.first.slug }}"
 crumbs[3][page] = "blog/post"
 crumbs[3][title] = "{{ post.title }}"
 ==
