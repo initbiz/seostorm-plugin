@@ -203,8 +203,78 @@ slug = "{{ :slug }}"
 The text fields support Twig like the other meta tags, the publisher's relative URL and logo get the site's domain and
 the values are escaped for JSON. Empty values are left out.
 
-The two blocks are the component's partials `page` and `organization`: render one of them alone with
-`{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
+The two blocks are the component's partials `page` and `organization`, built with the `schema()` function below:
+render one of them alone with `{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
+
+The `product` partial is an example of a `Product` with its `Offer`, rendered where the page has a product:
+
+```twig
+{% partial 'schema::product'
+    name=product.name
+    description=product.excerpt
+    image=product.image.path
+    sku=product.sku
+    price=product.price
+    currency='PLN'
+%}
+```
+
+Only `name` is required. The brand is the publisher's name unless you pass `brand`, the offer's URL is the page's
+canonical unless you pass `url`, its availability is `https://schema.org/InStock` unless you pass `availability`, and
+without a `price` there is no offer. Copy it into the theme (`partials/schema/product.htm`) to add what your products
+have, e.g. the delivery or the return policy.
+
+### The `schema()` Twig function
+
+For anything else (a product, a list, the breadcrumbs, a FAQ) build the type with `schema('<Type>')`
+([spatie/schema-org](https://github.com/spatie/schema-org)) and set its properties by chained calls. Printed with
+`|raw`, it is a JSON-LD script tag, indented with `app.debug` (or `SEOSTORM_PRETTY_PRINT_SCHEMA=true|false` in `.env`).
+The case of a type spatie/schema-org knows doesn't matter (`FAQPage`, `faqPage`); another one is printed as given. It
+works in safe mode too, whose Twig sandbox allows calling methods only on listed objects.
+
+```twig
+{{ schema('Product')
+    .name(product.name)
+    .offers(schema('Offer').price(product.price).priceCurrency('PLN'))|raw }}
+```
+
+### Breadcrumbs
+
+The `breadcrumbs` component holds the page's place in the site. Add the crumbs from the home page down in the
+Inspector (`Crumbs`): a page (a CMS page or, with RainLab.Pages, a static page), an optional title, which defaults to
+the page's own, and optional URL parameters, the current URL's by default. The title and the parameters may be Twig
+with the page's variables and those of the components above `[breadcrumbs]`; a crumb whose title comes out empty is
+left out. E.g. a blog post with its category:
+
+```twig
+[blogPost]
+slug = "{{ :slug }}"
+
+[breadcrumbs]
+crumbs[0][page] = "index"
+crumbs[1][page] = "blog/posts"
+crumbs[1][title] = "Blog"
+crumbs[2][page] = "blog/category"
+crumbs[2][title] = "{{ post.categories.first.name }}"
+crumbs[2][params][slug] = "{{ post.categories.first.slug }}"
+crumbs[3][page] = "blog/post"
+crumbs[3][title] = "{{ post.title }}"
+==
+{% component 'breadcrumbs' %}
+```
+
+A page may also add crumbs in its `onStart()` with `addCrumb('<page file>', title, params)`, itself first: each crumb
+goes before the others, and all of them below the Inspector's. Their titles aren't parsed as Twig.
+
+The component renders two partials: `html`, a plain list, and `schema`, the `BreadcrumbList` JSON-LD. Override either
+in the theme (`partials/breadcrumbs/html.htm`), or `default.htm` to print only one of them, e.g. only the JSON-LD
+(`default.htm` renders them only when the page has added crumbs, each with its `title`, `url` and `position`):
+
+```twig
+{% if __SELF__.breadcrumbs %}
+{% partial '@schema' %}
+{% endif %}
+```
 
 ## Custom models with SEO parameters
 

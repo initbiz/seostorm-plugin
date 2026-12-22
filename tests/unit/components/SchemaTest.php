@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Initbiz\SeoStorm\Tests\Unit\Components;
 
+use Config;
 use Cms\Classes\Page;
 use Cms\Classes\Theme;
 use System\Models\File;
@@ -172,6 +173,49 @@ class SchemaTest extends StormedTestCase
 
         // the page's publisher is the same entity as the organization
         $this->assertEquals($organization['@id'], $page['publisher']['@id']);
+    }
+
+    public function testRendersInSafeMode()
+    {
+        ComponentManager::instance()->registerComponent(Schema::class, 'schema');
+        Config::set('cms.safe_mode', true);
+
+        $settings = Settings::instance();
+        $settings->publisher_name = 'Example';
+
+        $theme = Theme::load('test');
+        $html = (new Controller($theme))->runPage(Page::load($theme, 'with-schema.htm'));
+        [$page, $organization] = $this->jsonLdBlocks($html);
+
+        $this->assertEquals('BlogPosting', $page['@type']);
+        $this->assertEquals('Example', $page['publisher']['name']);
+        $this->assertEquals('Example', $organization['name']);
+    }
+
+    public function testTheProductPartialPrintsAProductWithItsOffer()
+    {
+        ComponentManager::instance()->registerComponent(Schema::class, 'schema');
+
+        $settings = Settings::instance();
+        $settings->publisher_name = 'Example';
+
+        $theme = Theme::load('test');
+        $html = (new Controller($theme))->runPage(Page::load($theme, 'with-schema-product.htm'));
+        [$product] = $this->jsonLdBlocks($html);
+
+        $this->assertEquals('Product', $product['@type']);
+        $this->assertEquals('Carport </script>', $product['name']);
+        $this->assertEquals('A carport for one car', $product['description']);
+        $this->assertEquals('https://example.com/carport.webp', $product['image']);
+        $this->assertEquals('C-1', $product['sku']);
+        $this->assertEquals(['@type' => 'Brand', 'name' => 'Example'], $product['brand']);
+        $this->assertEquals([
+            '@type' => 'Offer',
+            'url' => url('/schema-product'),
+            'price' => '18590.00',
+            'priceCurrency' => 'PLN',
+            'availability' => 'https://schema.org/InStock',
+        ], $product['offers']);
     }
 
     public function testEncodeForJsonCantCloseTheScriptTag()
