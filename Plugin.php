@@ -4,26 +4,24 @@ declare(strict_types=1);
 
 namespace Initbiz\SeoStorm;
 
+use App;
 use Event;
 use Cms\Twig\Extension;
 use Cms\Classes\Controller;
+use Spatie\SchemaOrg\Schema;
 use System\Classes\PluginBase;
 use Initbiz\SeoStorm\Classes\Router;
-use Initbiz\SeoStorm\Models\Htaccess;
-use Initbiz\SeoStorm\Models\Settings;
+use Initbiz\SeoStorm\Classes\SchemaType;
 use Twig\Environment as TwigEnvironment;
 use Twig\Extension\StringLoaderExtension;
 
-/**
- * Initbiz Plugin Information File
- */
 class Plugin extends PluginBase
 {
     public function __construct($app)
     {
         parent::__construct($app);
 
-        if (app()->runningUnitTests()) {
+        if (App::runningUnitTests()) {
             $this->require = array_merge($this->require, ['RainLab.Translate']);
         }
     }
@@ -31,8 +29,9 @@ class Plugin extends PluginBase
     public function registerComponents()
     {
         return [
-            'Initbiz\SeoStorm\Components\Seo' => 'seo',
-            'Initbiz\SeoStorm\Components\Schema' => 'schema',
+            \Initbiz\SeoStorm\Components\Seo::class => 'seo',
+            \Initbiz\SeoStorm\Components\Schema::class => 'schema',
+            \Initbiz\SeoStorm\Components\Breadcrumbs::class => 'breadcrumbs',
         ];
     }
 
@@ -52,11 +51,8 @@ class Plugin extends PluginBase
         Event::subscribe(\Initbiz\SeoStorm\EventHandlers\RainlabTranslateHandler::class);
         Event::subscribe(\Initbiz\SeoStorm\EventHandlers\SitemapHandler::class);
 
-        // Load Twig extensions
-
-        /**
-         * @see \Modules\System\ServiceProvider to method registerTwigParser for more info
-         */
+        // templateFromString() and the CMS filters in the system Twig
+        // environment, see System\ServiceProvider::registerTwigParser()
         $twig = app()->get('twig.environment');
 
         if (!$twig->hasExtension(StringLoaderExtension::class)) {
@@ -69,30 +65,6 @@ class Plugin extends PluginBase
             $octoberExtensions = new Extension($controller);
             $twig->addExtension($octoberExtensions);
         }
-    }
-
-    public function registerSettings()
-    {
-        return [
-            'settings' => [
-                'label'       => 'initbiz.seostorm::lang.form.settings.label',
-                'description' => 'initbiz.seostorm::lang.form.settings.description',
-                'icon'        => 'icon-search',
-                'category'    => 'initbiz.seostorm::lang.form.settings.category_label',
-                'class'       => Settings::class,
-                'order'       => 100,
-                'permissions' => ['initbiz.seostorm.access_settings'],
-            ],
-            'htaccess' => [
-                'label'       => 'initbiz.seostorm::lang.form.htaccess.label',
-                'description' => 'initbiz.seostorm::lang.form.htaccess.description',
-                'icon'        => 'icon-file-text-o',
-                'category'    => 'initbiz.seostorm::lang.form.settings.category_label',
-                'class'       => Htaccess::class,
-                'order'       => 200,
-                'permissions' => ['initbiz.seostorm.htaccess'],
-            ],
-        ];
     }
 
     public function registerMarkupTags()
@@ -110,8 +82,24 @@ class Plugin extends PluginBase
             'functions' => [
                 'template_from_string' => $templateFromStringDef,
                 'templateFromString' => $templateFromStringDef,
-            ]
+                'schema' => [$this, 'schema'],
+            ],
         ];
+    }
+
+    /**
+     * The schema() Twig function
+     *
+     * @param string $type a type spatie/schema-org knows in any case ("faqpage"
+     * is FAQPage), another one as given
+     */
+    public function schema(string $type): SchemaType
+    {
+        if (method_exists(Schema::class, $type)) {
+            $type = Schema::$type()->getType();
+        }
+
+        return new SchemaType($type);
     }
 
     /**
@@ -145,6 +133,7 @@ class Plugin extends PluginBase
         }
 
         $env = app()->get('twig.environment');
+
         return StringLoaderExtension::templateFromString($env, $template);
     }
 
@@ -203,8 +192,8 @@ class Plugin extends PluginBase
             ];
         }
 
-        if (\App::runningUnitTests()) {
-            $modelDefs['\Initbiz\SeoStorm\Tests\Classes\FakeStormedModel'] = [
+        if (App::runningUnitTests()) {
+            $modelDefs[\Initbiz\SeoStorm\Tests\Classes\FakeStormedModel::class] = [
                 'placement' => 'tabs',
                 'excludeFields' => [
                     'changefreq',
@@ -218,7 +207,7 @@ class Plugin extends PluginBase
     public function registerFormWidgets()
     {
         return [
-            \Initbiz\SeoStorm\FormWidgets\Migrate::class => 'seo_migrate'
+            \Initbiz\SeoStorm\FormWidgets\Migrate::class => 'seo_migrate',
         ];
     }
 }

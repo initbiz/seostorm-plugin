@@ -1,0 +1,13 @@
+{# An example of a Product with its Offer built with schema() #}
+{%- set brand = brand|default(__SELF__.getPublisher().name) -%}
+{{ schema('Product')
+    .name(name)
+    .description(description|default)
+    .image(image|default)
+    .sku(sku|default)
+    .brand(brand ? schema('Brand').name(brand))
+    .offers(price|default ? schema('Offer')
+        .url(url|default(__SELF__.getCanonicalUrl()))
+        .price(price)
+        .priceCurrency(currency|default)
+        .availability(availability|default('https://schema.org/InStock')))|raw }}

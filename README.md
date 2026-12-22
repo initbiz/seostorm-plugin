@@ -203,8 +203,57 @@ slug = "{{ :slug }}"
 The text fields support Twig like the other meta tags, the publisher's relative URL and logo get the site's domain and
 the values are escaped for JSON. Empty values are left out.
 
-The two blocks are the component's partials `page` and `organization`: render one of them alone with
-`{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
+The two blocks are the component's partials `page` and `organization`, built with the `schema()` function below:
+render one of them alone with `{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
+
+### The `schema()` Twig function
+
+For anything else (a product, a list, the breadcrumbs, a FAQ) build the type with `schema('<Type>')`
+([spatie/schema-org](https://github.com/spatie/schema-org)) and set its properties by chained calls. Printed with
+`|raw`, it is a JSON-LD script tag, indented with `app.debug` (or `SEOSTORM_PRETTY_PRINT_SCHEMA=true|false` in `.env`).
+The case of a type spatie/schema-org knows doesn't matter (`FAQPage`, `faqPage`); another one is printed as given. It
+works in safe mode too, whose Twig sandbox allows calling methods only on listed objects.
+
+```twig
+{{ schema('Product')
+    .name(product.name)
+    .offers(schema('Offer').price(product.price).priceCurrency('PLN'))|raw }}
+```
+
+A fuller example, a `Product` with its brand and `Offer`, is the Schema component's partial
+`components/schema/product.htm`.
+
+### Breadcrumbs
+
+The `breadcrumbs` component holds the page's place in the site. Add the crumbs from the home page down in the
+Inspector (`Crumbs`): a page (a CMS page or, with RainLab.Pages, a static page), an optional title, which defaults to
+the page's own, and optional URL parameters as in the sitemap's model parameters (`slug:value|id:value`), the current
+URL's by default. The title and the parameters may be Twig with the page's variables and those of the components above
+`[breadcrumbs]`; a crumb whose title comes out empty is left out. E.g. a blog post with its category:
+
+```twig
+[blogPost]
+slug = "{{ :slug }}"
+
+[breadcrumbs]
+crumbs[0][page] = "index"
+crumbs[1][page] = "blog/posts"
+crumbs[1][title] = "Blog"
+crumbs[2][page] = "blog/category"
+crumbs[2][title] = "{{ post.categories.first.name }}"
+crumbs[2][params] = "slug:{{ post.categories.first.slug }}"
+crumbs[3][page] = "blog/post"
+crumbs[3][title] = "{{ post.title }}"
+==
+{% component 'breadcrumbs' %}
+```
+
+A page may also add crumbs in its `onStart()` with `addCrumb('<page file>', title, params)`, itself first: each crumb
+goes before the others, and all of them below the Inspector's. Their titles aren't parsed as Twig.
+
+The component renders the crumbs as a plain list and as the `BreadcrumbList` JSON-LD. Override its `default.htm` in
+the theme (`partials/breadcrumbs/default.htm`) for other markup: `__SELF__.breadcrumbs` holds the crumbs, each with its
+`title`, `url` and `position`.
 
 ## Custom models with SEO parameters
 

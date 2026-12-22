@@ -1,0 +1,11 @@
+title = "Breadcrumbs inspector page"
+url = "/breadcrumbs-inspector"
+layout = "default"
+
+[breadcrumbs]
+crumbs[0][page] = "empty"
+crumbs[1][page] = "test-static"
+crumbs[1][title] = "Static"
+crumbs[2][page] = "with-breadcrumbs-inspector"
+==
+{% component 'breadcrumbs' %}
