@@ -132,5 +132,7 @@
     - "Allow composer/installers 2"
 5.7.2:
     - "Commands don't fail without an active theme"
+5.7.3:
+    - "Fix static pages in the sitemap with RainLab.Pages 3"
 5.8.0:
     - "Breadcrumbs component, schema() Twig function for schema.org types, used by the Schema component"

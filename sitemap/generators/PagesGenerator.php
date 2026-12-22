@@ -588,7 +588,11 @@ class PagesGenerator extends AbstractGenerator
 
         $urlPattern = $page->url;
         if (PluginManager::instance()->hasPlugin('RainLab.Translate')) {
-            if ($page instanceof StaticPage) {
+            // RainLab.Pages 3 translates static pages natively, so Translate no longer extends them
+            if (
+                $page instanceof StaticPage
+                && $page->methodExists('getOriginalUrlAttributeTranslated')
+            ) {
                 $translated = $page->getOriginalUrlAttributeTranslated();
                 $urlPattern = empty($translated) ? $urlPattern : $translated;
             }
