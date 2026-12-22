@@ -1,7 +1,4 @@
-{#
-    An example to copy into the theme or extend:
-    {% partial 'schema::product' name=product.name price=product.price currency='PLN' %}
-#}
+{# An example of a Product with its Offer built with schema() #}
 {%- set brand = brand|default(__SELF__.getPublisher().name) -%}
 {{ schema('Product')
     .name(name)

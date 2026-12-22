@@ -206,24 +206,6 @@ the values are escaped for JSON. Empty values are left out.
 The two blocks are the component's partials `page` and `organization`, built with the `schema()` function below:
 render one of them alone with `{% partial 'schema::page' %}` or override it in the theme (`partials/schema/page.htm`).
 
-The `product` partial is an example of a `Product` with its `Offer`, rendered where the page has a product:
-
-```twig
-{% partial 'schema::product'
-    name=product.name
-    description=product.excerpt
-    image=product.image.path
-    sku=product.sku
-    price=product.price
-    currency='PLN'
-%}
-```
-
-Only `name` is required. The brand is the publisher's name unless you pass `brand`, the offer's URL is the page's
-canonical unless you pass `url`, its availability is `https://schema.org/InStock` unless you pass `availability`, and
-without a `price` there is no offer. Copy it into the theme (`partials/schema/product.htm`) to add what your products
-have, e.g. the delivery or the return policy.
-
 ### The `schema()` Twig function
 
 For anything else (a product, a list, the breadcrumbs, a FAQ) build the type with `schema('<Type>')`
@@ -238,14 +220,16 @@ works in safe mode too, whose Twig sandbox allows calling methods only on listed
     .offers(schema('Offer').price(product.price).priceCurrency('PLN'))|raw }}
 ```
 
+A fuller example, a `Product` with its brand and `Offer`, is the Schema component's partial
+`components/schema/product.htm`.
+
 ### Breadcrumbs
 
 The `breadcrumbs` component holds the page's place in the site. Add the crumbs from the home page down in the
 Inspector (`Crumbs`): a page (a CMS page or, with RainLab.Pages, a static page), an optional title, which defaults to
-the page's own, and optional URL parameters as in the sitemap's model parameters (`slug:value|id:value`), the current URL's by default.
-The title and the parameters may be Twig
-with the page's variables and those of the components above `[breadcrumbs]`; a crumb whose title comes out empty is
-left out. E.g. a blog post with its category:
+the page's own, and optional URL parameters as in the sitemap's model parameters (`slug:value|id:value`), the current
+URL's by default. The title and the parameters may be Twig with the page's variables and those of the components above
+`[breadcrumbs]`; a crumb whose title comes out empty is left out. E.g. a blog post with its category:
 
 ```twig
 [blogPost]
@@ -267,15 +251,9 @@ crumbs[3][title] = "{{ post.title }}"
 A page may also add crumbs in its `onStart()` with `addCrumb('<page file>', title, params)`, itself first: each crumb
 goes before the others, and all of them below the Inspector's. Their titles aren't parsed as Twig.
 
-The component renders two partials: `html`, a plain list, and `schema`, the `BreadcrumbList` JSON-LD. Override either
-in the theme (`partials/breadcrumbs/html.htm`), or `default.htm` to print only one of them, e.g. only the JSON-LD
-(`default.htm` renders them only when the page has added crumbs, each with its `title`, `url` and `position`):
-
-```twig
-{% if __SELF__.breadcrumbs %}
-{% partial '@schema' %}
-{% endif %}
-```
+The component renders the crumbs as a plain list and as the `BreadcrumbList` JSON-LD. Override its `default.htm` in
+the theme (`partials/breadcrumbs/default.htm`) for other markup: `__SELF__.breadcrumbs` holds the crumbs, each with its
+`title`, `url` and `position`.
 
 ## Custom models with SEO parameters
 
