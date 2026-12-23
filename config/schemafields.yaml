@@ -111,3 +111,38 @@ schema_main_entity_id:
     tab: initbiz.seostorm::lang.form.general.tab_schema
     type: text
     span: auto
+
+schema_headline:
+    label: initbiz.seostorm::lang.form.general.schema_headline_label
+    commentAbove: initbiz.seostorm::lang.form.general.schema_headline_comment
+    tab: initbiz.seostorm::lang.form.general.tab_schema
+    type: text
+    span: auto
+
+schema_description:
+    label: initbiz.seostorm::lang.form.general.schema_description_label
+    commentAbove: initbiz.seostorm::lang.form.general.schema_description_comment
+    tab: initbiz.seostorm::lang.form.general.tab_schema
+    type: text
+    span: auto
+
+schema_date_published:
+    label: initbiz.seostorm::lang.form.general.schema_date_published_label
+    commentAbove: initbiz.seostorm::lang.form.general.schema_date_published_comment
+    tab: initbiz.seostorm::lang.form.general.tab_schema
+    type: text
+    span: auto
+
+schema_date_modified:
+    label: initbiz.seostorm::lang.form.general.schema_date_modified_label
+    commentAbove: initbiz.seostorm::lang.form.general.schema_date_modified_comment
+    tab: initbiz.seostorm::lang.form.general.tab_schema
+    type: text
+    span: auto
+
+schema_author:
+    label: initbiz.seostorm::lang.form.general.schema_author_label
+    commentAbove: initbiz.seostorm::lang.form.general.schema_author_comment
+    tab: initbiz.seostorm::lang.form.general.tab_schema
+    type: text
+    span: auto

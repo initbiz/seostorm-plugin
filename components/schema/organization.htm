@@ -1,0 +1,16 @@
+{%- set publisher = __SELF__.getPublisher() -%}
+{{ schema(publisher.type)
+    .setProperty('@id', publisher.id)
+    .name(publisher.name)
+    .description(publisher.description)
+    .legalName(publisher.legal_name)
+    .url(publisher.url)
+    .logo(publisher.logo_url)
+    .telephone(publisher.telephone)
+    .email(publisher.email)
+    .address(publisher.address)
+    .priceRange(publisher.price_range)
+    .areaServed(publisher.area_served)
+    .vatID(publisher.vat_id)
+    .openingHoursSpecification(publisher.opening_hours ?: null)
+    .sameAs(publisher.same_as_urls ?: null)|raw }}

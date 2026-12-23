@@ -32,9 +32,9 @@ class SettingsTest extends PluginTestCase
         $this->assertTrue($settings->getFaviconObject() instanceof File);
 
         Http::fake([
-            url('/storage/app/media/seostorm-icon-2.png') => Http::response([
+            url('/storage/app/media/seostorm-icon-2.png') => Http::response(
                 UploadedFile::fake()->image('seostorm-icon-2.png')->get()
-            ])
+            )
         ]);
 
         $settings->favicon_from = 'media';
@@ -44,11 +44,12 @@ class SettingsTest extends PluginTestCase
         $favicon = $settings->getFaviconObject();
         $this->assertTrue($favicon instanceof File);
         $this->assertEquals('seostorm-icon-2.png', $favicon->getFilename());
+        $this->assertGreaterThan(0, $favicon->file_size);
 
         Http::fake([
-            url('/seostorm-icon-3.png') => Http::response([
+            url('/seostorm-icon-3.png') => Http::response(
                 UploadedFile::fake()->image('seostorm-icon-3.png')->get()
-            ])
+            )
         ]);
 
         $settings->favicon_from = 'url';
@@ -58,6 +59,7 @@ class SettingsTest extends PluginTestCase
         $favicon = $settings->getFaviconObject();
         $this->assertTrue($settings->getFaviconObject() instanceof File);
         $this->assertEquals('seostorm-icon-3.png', $favicon->getFilename());
+        $this->assertGreaterThan(0, $favicon->file_size);
     }
 
     public function tearDown(): void

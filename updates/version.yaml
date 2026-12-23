@@ -120,3 +120,23 @@
     - "Fix schema image from settings, restore the request after a media scan and update phpunit.xml to PHPUnit 12"
 5.5.3:
     - "Fix canonical and og:url of static pages missing the site route prefix"
+5.5.4:
+    - "Respect per-site 'enabled in sitemap' of static pages and remove sitemap items of disabled ones"
+5.5.5:
+    - "Make tests independent of the order they run in"
+5.6.0:
+    - "Page and organization schema"
+5.7.0:
+    - "Opening hours, structured address, description, price range and id of the organization"
+5.7.1:
+    - "Allow composer/installers 2"
+5.7.2:
+    - "Commands don't fail without an active theme"
+5.7.3:
+    - "Fix static pages in the sitemap with RainLab.Pages 3"
+5.8.0:
+    - "Breadcrumbs component, schema() Twig function for schema.org types, used by the Schema component"
+5.8.1:
+    - "Breadcrumbs find pages in the page's theme"
+5.8.2:
+    - "Reset the CMS controller after tests"
