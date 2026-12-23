@@ -138,3 +138,5 @@
     - "Breadcrumbs component, schema() Twig function for schema.org types, used by the Schema component"
 5.8.1:
     - "Breadcrumbs find pages in the page's theme"
+5.8.2:
+    - "Reset the CMS controller after tests"
