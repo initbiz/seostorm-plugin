@@ -62,10 +62,4 @@ class SettingsTest extends PluginTestCase
         $this->assertGreaterThan(0, $favicon->file_size);
     }
 
-    public function tearDown(): void
-    {
-        Settings::clearInternalCache();
-
-        parent::tearDown();
-    }
 }

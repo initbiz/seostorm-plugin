@@ -18,6 +18,11 @@ class RainlabPagesHandler
 {
     public function subscribe($event)
     {
+        $pluginManager = PluginManager::instance();
+        if (!$pluginManager->hasPlugin('RainLab.Pages') || $pluginManager->isDisabled('RainLab.Pages')) {
+            return;
+        }
+
         $this->addSeoFields($event);
         $this->addIsHiddenOnSite();
         $this->hideMenuItemsOfHiddenPages($event);

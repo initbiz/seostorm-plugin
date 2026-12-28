@@ -249,10 +249,4 @@ class SchemaTest extends StormedTestCase
         return $blocks;
     }
 
-    public function tearDown(): void
-    {
-        Settings::clearInternalCache();
-
-        parent::tearDown();
-    }
 }

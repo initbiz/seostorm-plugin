@@ -20,7 +20,6 @@ class RainlabPagesHandlerTest extends StormedTestCase
         parent::setUp();
 
         Site::resetCache();
-        Translator::forgetInstance();
         // SEO Storm doesn't require RainLab.Pages, which resolves the menu items' URLs
         $this->loadPlugin('RainLab.Pages');
     }

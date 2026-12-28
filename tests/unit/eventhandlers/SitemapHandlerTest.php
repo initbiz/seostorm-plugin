@@ -29,7 +29,6 @@ class SitemapHandlerTest extends StormedTestCase
     public function tearDown(): void
     {
         Event::forget('cms.theme.getActiveTheme');
-        Theme::resetCache();
 
         parent::tearDown();
     }
