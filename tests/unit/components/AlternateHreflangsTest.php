@@ -14,8 +14,8 @@ use RainLab\Translate\Classes\Translator;
 use RainLab\Pages\Classes\Page as StaticPage;
 use RainLab\Pages\Classes\Router as PagesRouter;
 use Initbiz\SeoStorm\Components\AlternateHreflangs;
-use RainLab\Pages\Classes\Controller as PagesController;
 use Initbiz\SeoStorm\Tests\Classes\StormedTestCase;
+use RainLab\Pages\Classes\Controller as PagesController;
 
 class AlternateHreflangsTest extends StormedTestCase
 {
