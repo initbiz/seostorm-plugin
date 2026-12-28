@@ -327,3 +327,6 @@ Reason: Open Graph is not enabled or it's configured improperly. See [the guide 
 
 1. Order `sitemap.xml` urls using models' priorities,
 1. Take all SEO attributes of the models into consideration while generating `sitemap.xml`
+1. Build sitemap URLs with `Cms::siteUrl()`, as `alternateHreflangs` and the site picker do, instead of
+   `app.url` with the route prefix in `PagesGenerator::makeUrlPattern()`; sites on their own domains get
+   the wrong domain now

@@ -1,0 +1,10 @@
+items:
+    -
+        title: 'Only EN'
+        type: static-page
+        reference: only-en
+    -
+        title: 'Only PL'
+        type: static-page
+        reference: only-pl
+name: Main

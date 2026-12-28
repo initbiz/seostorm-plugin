@@ -1,0 +1,4 @@
+{{ __SELF__.defaultHreflang|raw }}
+{% for hreflang in __SELF__.hreflangs %}
+{{ hreflang|raw }}
+{% endfor %}

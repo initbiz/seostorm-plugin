@@ -116,6 +116,11 @@ class RainlabTranslateHandler
             $fields = $stormedManager->getTranslatableSeoFieldsDefs($excludeFields);
             $fields = $stormedManager->addPrefix($fields, 'viewBag');
 
+            // Hidden per site, so a page can live on one site only. Without it Translate saves
+            // is_hidden to the base file and hiding the page on one site hides it on all.
+            // array_unique, as another plugin may already make it translatable
+            $fields['viewBag[is_hidden]'] = [];
+
             $model->translatable = array_unique(array_merge($model->translatable, array_keys($fields)));
         });
     }

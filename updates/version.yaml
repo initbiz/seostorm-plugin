@@ -140,3 +140,5 @@
     - "Breadcrumbs find pages in the page's theme"
 5.8.2:
     - "Reset the CMS controller after tests"
+5.9.0:
+    - "AlternateHreflangs component; static pages hidden on a site are left out of its sitemap and menus"

@@ -13,6 +13,7 @@ use Cms\Classes\Controller;
 use System\Classes\MarkupManager;
 use System\Classes\PluginManager;
 use Initbiz\SeoStorm\Models\Settings;
+use RainLab\Translate\Classes\Translator;
 use Initbiz\SeoStorm\EventHandlers\SitemapHandler;
 
 abstract class StormedTestCase extends PluginTestCase
@@ -30,6 +31,8 @@ abstract class StormedTestCase extends PluginTestCase
         Theme::setActiveTheme('test');
         SitemapHandler::clearCache();
         Settings::clearInternalCache();
+        // A singleton, it would keep the locale of the site an earlier test made active
+        Translator::forgetInstance();
 
         $markupManager = MarkupManager::instance();
         $markupManager->listFunctions();
