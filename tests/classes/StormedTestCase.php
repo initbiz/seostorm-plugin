@@ -8,9 +8,12 @@ use Config;
 use Schema;
 use PluginTestCase;
 use Cms\Classes\Theme;
+use ReflectionProperty;
+use Cms\Classes\Controller;
 use System\Classes\MarkupManager;
 use System\Classes\PluginManager;
 use Initbiz\SeoStorm\Models\Settings;
+use RainLab\Translate\Classes\Translator;
 use Initbiz\SeoStorm\EventHandlers\SitemapHandler;
 
 abstract class StormedTestCase extends PluginTestCase
@@ -28,6 +31,8 @@ abstract class StormedTestCase extends PluginTestCase
         Theme::setActiveTheme('test');
         SitemapHandler::clearCache();
         Settings::clearInternalCache();
+        // A singleton, it would keep the locale of the site an earlier test made active
+        Translator::forgetInstance();
 
         $markupManager = MarkupManager::instance();
         $markupManager->listFunctions();
@@ -54,6 +59,10 @@ abstract class StormedTestCase extends PluginTestCase
     public function tearDown(): void
     {
         Theme::resetCache();
+
+        // The CMS controller keeps the last instance statically, Cms::pageUrl() would keep using the test theme
+        // TODO: use Controller::clearInternalCache() when October 4.4.16 is released
+        (new ReflectionProperty(Controller::class, 'instance'))->setValue(null, null);
 
         if ($this->isRainLabPagesDisabled) {
             (PluginManager::instance())->disablePlugin('RainLab.Pages');

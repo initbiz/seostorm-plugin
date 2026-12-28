@@ -1,0 +1,25 @@
+{%- set publisher = __SELF__.getPublisher() -%}
+{%- set mainEntity = __SELF__.getSchemaMainEntity() -%}
+{%- set author = include(templateFromString(__SELF__.getSeoAttribute('schemaAuthor')))|trim -%}
+{{ schema(__SELF__.getSchemaType() ?: 'WebPage')
+    .url(__SELF__.getCanonicalUrl(include(templateFromString(__SELF__.getSeoAttribute('canonical_url')))))
+    .name(include(templateFromString(__SELF__.getTitleRaw()))|trim)
+    .headline(include(templateFromString(__SELF__.getSeoAttribute('schemaHeadline')))|trim)
+    .description(include(templateFromString(__SELF__.getSeoAttribute('schemaDescription') ?: __SELF__.getDescription()))|trim)
+    .datePublished(include(templateFromString(__SELF__.getSeoAttribute('schemaDatePublished')))|trim)
+    .dateModified(include(templateFromString(__SELF__.getSeoAttribute('schemaDateModified')))|trim)
+    .image(include(templateFromString(__SELF__.getSchemaImage()))|trim)
+    .mainEntityOfPage(mainEntity ? schema(mainEntity.type ?? 'WebPage')
+        .setProperty('@id', include(templateFromString(mainEntity.id ?? ''))|trim))
+    .publisher(publisher.name ? schema(publisher.type)
+        .setProperty('@id', publisher.id)
+        .name(publisher.name)
+        .url(publisher.url)
+        .logo(publisher.logo_url)
+        .sameAs(publisher.same_as_urls ?: null))
+    .author(author ? schema('Person').name(author))
+    .author(not author and publisher.name and __SELF__.getSchemaType() in ['Article', 'BlogPosting', 'NewsArticle']
+        ? schema(publisher.type)
+            .setProperty('@id', publisher.id)
+            .name(publisher.name)
+            .url(publisher.url))|raw }}

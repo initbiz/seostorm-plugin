@@ -81,6 +81,10 @@ class SitemapHandler
     public function seoStormedModels($event): void
     {
         $currentTheme = Theme::getActiveTheme();
+        if (!$currentTheme) {
+            return;
+        }
+
         $this->registerEventsInTheme($currentTheme);
     }
 

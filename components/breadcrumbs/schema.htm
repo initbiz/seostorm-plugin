@@ -1,0 +1,9 @@
+{%- set elements = [] -%}
+{%- for crumb in __SELF__.breadcrumbs -%}
+    {%- set element = schema('ListItem')
+        .position(crumb.position)
+        .name(crumb.title)
+        .item(crumb.url) -%}
+    {%- set elements = elements|merge([element]) -%}
+{%- endfor -%}
+{{ schema('BreadcrumbList').itemListElement(elements)|raw }}

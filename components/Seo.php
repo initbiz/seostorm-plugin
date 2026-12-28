@@ -25,7 +25,7 @@ class Seo extends ComponentBase
     /**
      * Plugin settings
      *
-     * @var Model
+     * @var Settings
      */
     protected $settings;
 
@@ -42,6 +42,11 @@ class Seo extends ComponentBase
         $this->settings = $settings;
     }
 
+    /**
+     * Return the plugin settings: the ones set with setSettings() or the current site's instance
+     *
+     * @return Settings
+     */
     public function getSettings()
     {
         if (isset($this->settings)) {

@@ -42,3 +42,22 @@ permissions:
         tab: 'initbiz.seostorm::lang.permissions.settings_tab'
         label: 'initbiz.seostorm::lang.permissions.sitemapitems'
 
+settings:
+    settings:
+        label: 'initbiz.seostorm::lang.form.settings.label'
+        description: 'initbiz.seostorm::lang.form.settings.description'
+        icon: icon-search
+        category: 'initbiz.seostorm::lang.form.settings.category_label'
+        class: Initbiz\SeoStorm\Models\Settings
+        order: 100
+        permissions:
+            - initbiz.seostorm.access_settings
+    htaccess:
+        label: 'initbiz.seostorm::lang.form.htaccess.label'
+        description: 'initbiz.seostorm::lang.form.htaccess.description'
+        icon: icon-file-text-o
+        category: 'initbiz.seostorm::lang.form.settings.category_label'
+        class: Initbiz\SeoStorm\Models\Htaccess
+        order: 200
+        permissions:
+            - initbiz.seostorm.htaccess

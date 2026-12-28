@@ -472,7 +472,7 @@ class PagesGenerator extends AbstractGenerator
     }
 
     /**
-     * Checks if the static page has sitemap enabled on the site,
+     * Checks if the static page has sitemap enabled and is not hidden on the site,
      * the site's translation of the page overrides the base setting
      *
      * @param StaticPage $staticPage
@@ -492,9 +492,7 @@ class PagesGenerator extends AbstractGenerator
             }
         }
 
-        $enabled = $viewBag['enabled_in_sitemap'] ?? false;
-
-        return (bool) $enabled;
+        return !empty($viewBag['enabled_in_sitemap']) && empty($viewBag['is_hidden']);
     }
 
     /**
@@ -588,7 +586,11 @@ class PagesGenerator extends AbstractGenerator
 
         $urlPattern = $page->url;
         if (PluginManager::instance()->hasPlugin('RainLab.Translate')) {
-            if ($page instanceof StaticPage) {
+            // RainLab.Pages 3 translates static pages natively, so Translate no longer extends them
+            if (
+                $page instanceof StaticPage
+                && $page->methodExists('getOriginalUrlAttributeTranslated')
+            ) {
                 $translated = $page->getOriginalUrlAttributeTranslated();
                 $urlPattern = empty($translated) ? $urlPattern : $translated;
             }
