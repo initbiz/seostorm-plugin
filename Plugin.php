@@ -32,6 +32,7 @@ class Plugin extends PluginBase
             \Initbiz\SeoStorm\Components\Seo::class => 'seo',
             \Initbiz\SeoStorm\Components\Schema::class => 'schema',
             \Initbiz\SeoStorm\Components\Breadcrumbs::class => 'breadcrumbs',
+            \Initbiz\SeoStorm\Components\AlternateHreflangs::class => 'alternateHreflangs',
         ];
     }
 

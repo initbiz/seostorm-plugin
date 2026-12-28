@@ -28,7 +28,6 @@ class SeoTest extends StormedTestCase
         parent::setUp();
 
         Site::resetCache();
-        Translator::forgetInstance();
         // CMS route used by canonical URLs is registered only when handling a request
         $this->app['router']->registerLateRoutes();
 

@@ -279,6 +279,10 @@ return [
             'title' => 'Title',
             'params' => 'URL parameters',
         ],
+        'alternate_hreflangs' => [
+            'name' => 'Alternate hreflangs',
+            'description' => 'Links to the page in the other languages, for search engines',
+        ],
     ],
     'editor' => [
         'translate' => 'Translate SEO'

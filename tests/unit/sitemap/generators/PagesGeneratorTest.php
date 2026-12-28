@@ -429,15 +429,18 @@ class PagesGeneratorTest extends StormedTestCase
             $pagesGenerator->refreshForStaticPage($staticPage);
         }
 
-        $this->assertEquals(2, SitemapItem::count());
+        // test-static on both sites, only-pl on PL only
+        $this->assertEquals(3, SitemapItem::count());
 
         $enSitemapItem = SitemapItem::where('site_definition_id', $site->id)->first();
         $url = str_replace(url('/'), 'http://initwebsite.devt', $enSitemapItem->loc);
         $this->assertEquals('http://initwebsite.devt/test-static', $url);
 
-        $plSitemapItem = SitemapItem::where('site_definition_id', $plSite->id)->first();
-        $url = str_replace(url('/'), 'http://initwebsite.devt', $plSitemapItem->loc);
-        $this->assertEquals('http://initwebsite.devt/pl/test-statyczna', $url);
+        $plUrls = [];
+        foreach (SitemapItem::where('site_definition_id', $plSite->id)->get() as $plSitemapItem) {
+            $plUrls[] = str_replace(url('/'), 'http://initwebsite.devt', $plSitemapItem->loc);
+        }
+        $this->assertContains('http://initwebsite.devt/pl/test-statyczna', $plUrls);
 
         // TODO: Watch out - it will remove the file for real
         // $staticPage->delete();
@@ -511,6 +514,34 @@ class PagesGeneratorTest extends StormedTestCase
         $plSitemapItem = SitemapItem::withSite($plSite)->first();
         $url = str_replace(url('/'), 'http://initwebsite.devt', $plSitemapItem->loc);
         $this->assertEquals('http://initwebsite.devt/pl/test-statyczna', $url);
+    }
+
+    public function testStaticPageHiddenOnOneSite(): void
+    {
+        Queue::fake();
+
+        $site = SiteDefinition::first();
+        $plSite = new SiteDefinition();
+        $plSite->is_prefixed = true;
+        $plSite->name = 'Polish';
+        $plSite->code = 'pl';
+        $plSite->route_prefix = '/pl';
+        $plSite->locale = 'pl';
+        $plSite->save();
+
+        $theme = Theme::load('test');
+        StaticPage::clearCache($theme);
+        StaticPage::getDatasourceResolver()->setDefaultDatasource('test');
+
+        // Hidden in the base file, visible and in the sitemap in static-pages-pl
+        $staticPage = StaticPage::on('test')->find('only-pl');
+        $staticPage->viewBag['enabled_in_sitemap'] = '1';
+
+        (new PagesGenerator($site))->refreshForStaticPage($staticPage);
+        (new PagesGenerator($plSite))->refreshForStaticPage($staticPage);
+
+        $this->assertEquals(0, SitemapItem::withSite($site)->count());
+        $this->assertEquals(1, SitemapItem::withSite($plSite)->count());
     }
 
     public function testDisabledStaticPageRemoved(): void

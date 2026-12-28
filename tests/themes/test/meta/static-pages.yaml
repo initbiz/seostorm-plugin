@@ -1,1 +1,3 @@
-static-pages: {  }
+static-pages:
+    only-en: {  }
+    only-pl: {  }
