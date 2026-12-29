@@ -1,0 +1,11 @@
+description = "Static layout with breadcrumbs"
+
+[staticPage]
+useContent = 0
+default = 0
+
+[breadcrumbs]
+crumbs[0][page] = "empty"
+crumbs[1][page] = "@currentStaticPage"
+==
+{% component 'breadcrumbs' %}

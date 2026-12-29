@@ -251,6 +251,17 @@ crumbs[3][title] = "{{ post.title }}"
 A page may also add crumbs in its `onStart()` with `addCrumb('<page file>', title, params)`, itself first: each crumb
 goes before the others, and all of them below the Inspector's. Their titles aren't parsed as Twig.
 
+Static pages of RainLab.Pages have no components of their own, so put `[breadcrumbs]` on their layout and choose
+`@currentStaticPage` ("The current static page with its parents") as the page of the last crumb. It becomes the static
+page being displayed and the pages above it in the static pages' tree, leaving out the hidden ones (visitors get a 404
+there). The crumb's title, if set, replaces the current page's own; on a CMS page the crumb is left out.
+
+```twig
+[breadcrumbs]
+crumbs[0][page] = "index"
+crumbs[1][page] = "@currentStaticPage"
+```
+
 The component renders the crumbs as a plain list and as the `BreadcrumbList` JSON-LD. Override its `default.htm` in
 the theme (`partials/breadcrumbs/default.htm`) for other markup: `__SELF__.breadcrumbs` holds the crumbs, each with its
 `title`, `url` and `position`.

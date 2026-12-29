@@ -9,7 +9,10 @@ use Cms\Classes\Theme;
 use Cms\Classes\Controller;
 use Cms\Classes\ComponentManager;
 use Initbiz\SeoStorm\Components\Breadcrumbs;
+use RainLab\Pages\Classes\Page as StaticPage;
+use RainLab\Pages\Classes\Router as PagesRouter;
 use Initbiz\SeoStorm\Tests\Classes\StormedTestCase;
+use RainLab\Pages\Classes\Controller as PagesController;
 
 class BreadcrumbsTest extends StormedTestCase
 {
@@ -86,12 +89,45 @@ class BreadcrumbsTest extends StormedTestCase
         ], $this->renderCrumbs('with-breadcrumbs-params.htm', ['slug' => 'current-post']));
     }
 
+    public function testTheCurrentStaticPageComesWithItsVisibleParents()
+    {
+        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
+
+        $theme = Theme::load('test');
+        StaticPage::clearCache($theme);
+        (new PagesRouter($theme))->clearCache();
+
+        $page = PagesController::instance()->initCmsPage('/breadcrumbs-parent/hidden/child');
+        $controller = new Controller($theme);
+        $controller->runPage($page);
+
+        $this->assertEquals([
+            ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
+            ['title' => 'Breadcrumbs parent', 'url' => url('/breadcrumbs-parent'), 'position' => 2],
+            [
+                'title' => 'Breadcrumbs child',
+                'url' => url('/breadcrumbs-parent/hidden/child'),
+                'position' => 3,
+            ],
+        ], $controller->getLayout()->components['breadcrumbs']->breadcrumbs);
+    }
+
+    public function testTheCurrentStaticPageCrumbIsSkippedOnACmsPage()
+    {
+        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
+
+        $this->assertEquals([
+            ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
+        ], $this->renderCrumbs('with-breadcrumbs-current-static.htm'));
+    }
+
     public function testTheInspectorListsTheCmsAndStaticPages()
     {
         $options = (new Breadcrumbs())->getPageOptions();
 
         $this->assertEquals('Test page title - / (empty)', $options['empty']);
         $this->assertEquals('Test static - /test-static (test-static)', $options['test-static']);
+        $this->assertArrayHasKey('@currentStaticPage', $options);
     }
 
     protected function renderCrumbs(string $page, array $params = []): array

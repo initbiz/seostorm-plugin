@@ -6,6 +6,7 @@ namespace Initbiz\SeoStorm\Components;
 
 use App;
 use Cms;
+use Lang;
 use Cms\Classes\Theme;
 use Cms\Classes\ComponentBase;
 use Cms\Classes\Page as CmsPage;
@@ -19,6 +20,11 @@ use RainLab\Pages\Classes\Page as StaticPage;
  */
 class Breadcrumbs extends ComponentBase
 {
+    /**
+     * The Inspector's page for the static page being displayed, with its parents
+     */
+    public const CURRENT_STATIC_PAGE = '@currentStaticPage';
+
     /**
      * @var array the crumbs from the home page down:
      * ['title' => …, 'url' => …, 'position' => 1…]
@@ -99,13 +105,45 @@ class Breadcrumbs extends ComponentBase
                     $params[trim($parts[0])] = trim($parts[1]);
                 }
             }
+            if ($crumb['page'] === self::CURRENT_STATIC_PAGE) {
+                $this->addCurrentStaticPageCrumbs($title);
+                continue;
+            }
+
             $this->addCrumb($crumb['page'], $title, $params);
         }
     }
 
     /**
+     * The static page being displayed and the pages above it in the static
+     * pages' tree, without the hidden ones, which visitors can't open;
+     * nothing on a CMS page
+     *
+     * @param string $title the page's own title when empty
+     */
+    public function addCurrentStaticPageCrumbs(string $title = ''): void
+    {
+        $staticPage = $this->page->apiBag['staticPage'] ?? null;
+        if (!$staticPage instanceof StaticPage) {
+            return;
+        }
+
+        $this->addCrumb($staticPage->getBaseFileName(), $title);
+
+        $parent = $staticPage->getParent();
+        while ($parent) {
+            if (empty($parent->viewBag['is_hidden'])) {
+                $this->addCrumb($parent->getBaseFileName());
+            }
+
+            $parent = $parent->getParent();
+        }
+    }
+
+    /**
      * The Inspector's page dropdown: the theme's CMS pages and, with
-     * RainLab.Pages, its static pages, as "Title - URL (file name)"
+     * RainLab.Pages, the current static page and the theme's static pages,
+     * as "Title - URL (file name)"
      *
      * @return array<string, string> base file name => label
      */
@@ -119,6 +157,10 @@ class Breadcrumbs extends ComponentBase
         }
 
         if (class_exists(StaticPage::class)) {
+            $options[self::CURRENT_STATIC_PAGE] = Lang::get(
+                'initbiz.seostorm::lang.components.breadcrumbs.current_static_page'
+            );
+
             foreach (StaticPage::listInTheme($theme, true) as $page) {
                 $name = $page->getBaseFileName();
                 $title = $page->viewBag['title'] ?? '';

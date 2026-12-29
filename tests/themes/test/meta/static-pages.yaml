@@ -1,3 +1,6 @@
 static-pages:
     only-en: {  }
     only-pl: {  }
+    breadcrumbs-parent:
+        breadcrumbs-hidden:
+            breadcrumbs-child: {  }
