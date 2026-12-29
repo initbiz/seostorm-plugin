@@ -278,6 +278,8 @@ return [
             'page' => 'Page',
             'title' => 'Title',
             'params' => 'URL parameters',
+            'current_static_page' => 'The current static page',
+            'current_static_page_parents' => "The current static page's parents",
         ],
         'alternate_hreflangs' => [
             'name' => 'Alternate hreflangs',

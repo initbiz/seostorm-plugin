@@ -1,0 +1,10 @@
+title = "Breadcrumbs on a CMS page"
+url = "/breadcrumbs-current-static"
+layout = "default"
+
+[breadcrumbs]
+crumbs[0][page] = "empty"
+crumbs[1][page] = "@currentStaticPageParents"
+crumbs[2][page] = "@currentStaticPage"
+==
+{% component 'breadcrumbs' %}
