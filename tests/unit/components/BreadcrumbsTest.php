@@ -7,6 +7,7 @@ namespace Initbiz\SeoStorm\Tests\Unit\Components;
 use Cms\Classes\Page;
 use Cms\Classes\Theme;
 use Cms\Classes\Controller;
+use Cms\Components\ViewBag;
 use Cms\Classes\ComponentManager;
 use Initbiz\SeoStorm\Components\Breadcrumbs;
 use RainLab\Pages\Classes\Page as StaticPage;
@@ -16,10 +17,19 @@ use RainLab\Pages\Classes\Controller as PagesController;
 
 class BreadcrumbsTest extends StormedTestCase
 {
+    public function setUp(): void
+    {
+        parent::setUp();
+
+        // On October 3, registering first would leave out the core components, viewBag too
+        $componentManager = ComponentManager::instance();
+        $componentManager->listComponents();
+        $componentManager->registerComponent(Breadcrumbs::class, 'breadcrumbs');
+        $componentManager->registerComponent(ViewBag::class, 'viewBag');
+    }
+
     public function testThePageAddsItsCrumbsFromTheHomePageDown()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $theme = Theme::load('test');
         $controller = new Controller($theme);
         $html = $controller->runPage(Page::load($theme, 'with-breadcrumbs.htm'));
@@ -47,8 +57,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheCrumbsComeFromTheInspector()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $this->assertEquals([
             ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
             ['title' => 'Static', 'url' => url('/test-static'), 'position' => 2],
@@ -58,8 +66,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheOnStartCrumbsGoBelowTheInspectorOnes()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $this->assertEquals([
             ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
             ['title' => 'Test static', 'url' => url('/test-static'), 'position' => 2],
@@ -69,8 +75,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheInspectorTitlesMayUseTwig()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $crumbs = $this->renderCrumbs('with-breadcrumbs-twig.htm', ['slug' => 'current-post']);
 
         $this->assertEquals('CURRENT POST', $crumbs[0]['title']);
@@ -81,8 +85,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheInspectorParamsMayUseTwigAndAnEmptyTitleSkipsTheCrumb()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $this->assertEquals([
             ['title' => 'Tips', 'url' => url('/breadcrumbs/tips'), 'position' => 1],
             ['title' => 'Current post', 'url' => url('/breadcrumbs-params/current-post'), 'position' => 2],
@@ -91,8 +93,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheCurrentStaticPageComesWithItsVisibleParents()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $theme = Theme::load('test');
         StaticPage::clearCache($theme);
         (new PagesRouter($theme))->clearCache();
@@ -114,8 +114,6 @@ class BreadcrumbsTest extends StormedTestCase
 
     public function testTheCurrentStaticPageCrumbIsSkippedOnACmsPage()
     {
-        ComponentManager::instance()->registerComponent(Breadcrumbs::class, 'breadcrumbs');
-
         $this->assertEquals([
             ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
         ], $this->renderCrumbs('with-breadcrumbs-current-static.htm'));
