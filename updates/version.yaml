@@ -142,3 +142,5 @@
     - "Reset the CMS controller after tests"
 5.9.0:
     - "AlternateHreflangs component; static pages hidden on a site are left out of its sitemap and menus"
+5.10.0:
+    - "Breadcrumbs: the current static page and its parents as crumbs"
