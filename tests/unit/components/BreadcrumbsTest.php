@@ -91,7 +91,7 @@ class BreadcrumbsTest extends StormedTestCase
         ], $this->renderCrumbs('with-breadcrumbs-params.htm', ['slug' => 'current-post']));
     }
 
-    public function testTheCurrentStaticPageComesWithItsVisibleParents()
+    public function testTheCurrentStaticPageParentsAreTheVisibleOnes()
     {
         $theme = Theme::load('test');
         StaticPage::clearCache($theme);
@@ -112,7 +112,23 @@ class BreadcrumbsTest extends StormedTestCase
         ], $controller->getLayout()->components['breadcrumbs']->breadcrumbs);
     }
 
-    public function testTheCurrentStaticPageCrumbIsSkippedOnACmsPage()
+    public function testTheCurrentStaticPageMayComeWithoutItsParents()
+    {
+        $theme = Theme::load('test');
+        StaticPage::clearCache($theme);
+        (new PagesRouter($theme))->clearCache();
+
+        $page = PagesController::instance()->initCmsPage('/breadcrumbs-parent/page-only');
+        $controller = new Controller($theme);
+        $controller->runPage($page);
+
+        $this->assertEquals([
+            ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
+            ['title' => 'Breadcrumbs page only', 'url' => url('/breadcrumbs-parent/page-only'), 'position' => 2],
+        ], $controller->getLayout()->components['breadcrumbs']->breadcrumbs);
+    }
+
+    public function testTheCurrentStaticPageCrumbsAreSkippedOnACmsPage()
     {
         $this->assertEquals([
             ['title' => 'Test page title', 'url' => url('/'), 'position' => 1],
@@ -126,6 +142,7 @@ class BreadcrumbsTest extends StormedTestCase
         $this->assertEquals('Test page title - / (empty)', $options['empty']);
         $this->assertEquals('Test static - /test-static (test-static)', $options['test-static']);
         $this->assertArrayHasKey('@currentStaticPage', $options);
+        $this->assertArrayHasKey('@currentStaticPageParents', $options);
     }
 
     protected function renderCrumbs(string $page, array $params = []): array

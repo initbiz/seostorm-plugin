@@ -4,3 +4,4 @@ static-pages:
     breadcrumbs-parent:
         breadcrumbs-hidden:
             breadcrumbs-child: {  }
+        breadcrumbs-page-only: {  }
